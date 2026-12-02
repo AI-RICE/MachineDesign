@@ -6,7 +6,7 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
 from machine_design.designs.computation import ComputationBase
 from machine_design.designs.geometry import GeometryBase
-from machine_design.generic.transforms import to_dq, voltage_from_flux
+from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_phases_from_flux
 
 
 class Geometry(GeometryBase):
@@ -225,6 +225,8 @@ class Computation(ComputationBase):
         V_d, V_q = voltage_from_flux(Flux_d, Flux_q, theta_el, self.Id, self.Iq, self.Rstat, self.w, harmonic=1, Lew=self.Lew)
         # V_d/V_q are one sample shorter than other fields since it drops t=0.
 
+        V_phases = voltage_phases_from_flux(flux_phases, current_phases, theta_el, self.Rstat, self.w, self.Lew)
+
         L_d_row = np.zeros((len(position), self.geometry.n_phases))
         L_q_row = np.zeros((len(position), self.geometry.n_phases))
         for i, L_row in enumerate(L_raw):
@@ -248,6 +250,8 @@ class Computation(ComputationBase):
             "Irms": Irms,
             "theta_el": theta_el,
             "Moving1.Torque": torque,
+            "V_phases": V_phases,
+            "I_phases": current_phases,
         }
 
         return out

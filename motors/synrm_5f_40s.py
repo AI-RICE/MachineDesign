@@ -8,7 +8,7 @@ import numpy as np
 from ansys.aedt.core import Maxwell2d
 
 from machine_design.designs.computation import ComputationBase
-from machine_design.generic.transforms import electrical_angle, to_dq, voltage_from_flux
+from machine_design.generic.transforms import electrical_angle, to_dq, voltage_from_flux, voltage_phases_from_flux
 
 from .synrm_3f_36s import Geometry as BaseGeometry
 
@@ -94,6 +94,8 @@ class Computation(ComputationBase):
         V_d1, V_q1 = voltage_from_flux(Flux_d1, Flux_q1, theta_el, self.Id1, self.Iq1, self.Rstat, self.w, harmonic=1, Lew=self.Lew)
         V_d3, V_q3 = voltage_from_flux(Flux_d3, Flux_q3, theta_el, self.Id3, self.Iq3, self.Rstat, self.w, harmonic=3, Lew=self.Lew)
 
+        V_phases = voltage_phases_from_flux(flux_phases, current_phases, theta_el, self.Rstat, self.w, self.Lew)
+
         L_d1_row = np.zeros((len(position), self.geometry.n_phases))
         L_q1_row = np.zeros((len(position), self.geometry.n_phases))
         L_d3_row = np.zeros((len(position), self.geometry.n_phases))
@@ -147,6 +149,8 @@ class Computation(ComputationBase):
             "Flux_e_q3": Flux_e_q3,
             "theta_el": theta_el,
             "Moving1.Torque": torque,
+            "V_phases": V_phases,
+            "I_phases": current_phases,
         }
 
         return out

@@ -88,6 +88,17 @@ def voltage_from_flux(Flux_dh, Flux_qh, theta_el, Idh, Iqh, Rstat, w, harmonic, 
     return V_dh, V_qh
 
 
+def voltage_phases_from_flux(flux_phases: np.ndarray, current_phases: np.ndarray, theta_el: np.ndarray, Rstat: float, w: float, Lew: float) -> np.ndarray:
+    theta_el = np.unwrap(np.asarray(theta_el, dtype=float))
+    flux_phases = np.asarray(flux_phases, dtype=float)
+    current_phases = np.asarray(current_phases, dtype=float)
+    dtheta = np.diff(theta_el)[:, None]
+    dFlux_phases = w * np.diff(flux_phases, axis=0) / dtheta
+    dCurrent_phases = w * np.diff(current_phases, axis=0) / dtheta
+    current_phases_half = (current_phases[1:] + current_phases[:-1]) / 2
+    return Rstat * current_phases_half + dFlux_phases + Lew * dCurrent_phases
+
+
 def _phase_angles(theta_el, harmonic, n_phases):
     """h * (theta_el - 2*pi*k/m) for k = 0..m-1, shaped (..., m)."""
     theta_el = np.asarray(theta_el, dtype=float)[..., None]

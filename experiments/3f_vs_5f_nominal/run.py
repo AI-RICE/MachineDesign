@@ -100,7 +100,7 @@ for case, module_name, n_phases, current_bounds, i_max, v_max in [  # i_max and 
         # Delete the rotor
         design.delete_rotor()
 
-        loss = float(np.sum(current_setpoint**2))
+        loss = (geometry.n_phases / 2) * computation.Rstat * float(np.sum(current_setpoint**2))
 
         # Potentially save the design
         if plot_design:

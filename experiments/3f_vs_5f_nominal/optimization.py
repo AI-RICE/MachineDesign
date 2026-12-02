@@ -78,7 +78,7 @@ def objective_single(X: Tensor, design, generator, current_n, bounds, NUM_CORES,
     # Delete the rotor
     design.delete_rotor()
 
-    loss = float(np.sum(current**2))
+    loss = (design.geometry.n_phases / 2) * design.computaion.Rstat * float(np.sum(current**2))
     f1, f2, f3, f4 = objective_transform(loss, TorAvg, TorRippleRms, V_peak, **kwargs)
     return torch.tensor([f1, f2, f3, f4])
 

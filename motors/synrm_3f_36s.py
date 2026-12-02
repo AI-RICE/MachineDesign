@@ -6,7 +6,7 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
 from machine_design.designs.computation import ComputationBase
 from machine_design.designs.geometry import GeometryBase
-from machine_design.generic.transforms import to_dq, voltage_from_flux
+from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_phases_from_flux
 
 
 class Geometry(GeometryBase):
@@ -217,7 +217,7 @@ class Computation(ComputationBase):
 
         theta_el = (position - np.deg2rad(self.InitPos)) * self.geometry.PolePairs
 
-        flux_phases, vind_phases, current_phases, L_raw = self.extract_phase_results(solutions)
+        flux_phases, _, current_phases, L_raw = self.extract_phase_results(solutions)
 
         Flux_d, Flux_q = to_dq(flux_phases, theta_el, harmonic=1)
         I_d, I_q = to_dq(current_phases, theta_el, harmonic=1)
@@ -225,7 +225,7 @@ class Computation(ComputationBase):
         V_d, V_q = voltage_from_flux(Flux_d, Flux_q, theta_el, self.Id, self.Iq, self.Rstat, self.w, harmonic=1, Lew=self.Lew)
         # V_d/V_q are one sample shorter than other fields since it drops t=0.
 
-        V_phases = vind_phases + self.Rstat * current_phases
+        V_phases = voltage_phases_from_flux(flux_phases, current_phases, theta_el, self.Rstat, self.w, self.Lew)
 
         L_d_row = np.zeros((len(position), self.geometry.n_phases))
         L_q_row = np.zeros((len(position), self.geometry.n_phases))

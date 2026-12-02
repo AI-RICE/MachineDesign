@@ -8,7 +8,7 @@ import numpy as np
 from ansys.aedt.core import Maxwell2d
 
 from machine_design.designs.computation import ComputationBase
-from machine_design.generic.transforms import electrical_angle, to_dq, voltage_from_flux
+from machine_design.generic.transforms import electrical_angle, to_dq, voltage_from_flux, voltage_phases_from_flux
 
 from .synrm_3f_36s import Geometry as BaseGeometry
 
@@ -83,7 +83,7 @@ class Computation(ComputationBase):
 
         theta_el = electrical_angle(position, np.deg2rad(self.InitPos), self.geometry.PolePairs, self.RotSign, degrees=False)
 
-        flux_phases, vind_phases, current_phases, L_raw = self.extract_phase_results(solutions)
+        flux_phases, _, current_phases, L_raw = self.extract_phase_results(solutions)
 
         Flux_d1, Flux_q1 = to_dq(flux_phases, theta_el, harmonic=1)
         Flux_d3, Flux_q3 = to_dq(flux_phases, theta_el, harmonic=3)
@@ -94,18 +94,7 @@ class Computation(ComputationBase):
         V_d1, V_q1 = voltage_from_flux(Flux_d1, Flux_q1, theta_el, self.Id1, self.Iq1, self.Rstat, self.w, harmonic=1, Lew=self.Lew)
         V_d3, V_q3 = voltage_from_flux(Flux_d3, Flux_q3, theta_el, self.Id3, self.Iq3, self.Rstat, self.w, harmonic=3, Lew=self.Lew)
 
-        Im1 = np.sqrt(self.Id1**2 + self.Iq1**2)
-        Im3 = np.sqrt(self.Id3**2 + self.Iq3**2)
-        epsI1 = np.arctan2(self.Iq1, self.Id1)
-        epsI3 = np.arctan2(self.Iq3, self.Id3)
-
-        time = np.array(solutions.primary_sweep_values)
-        dI_dt_phases = np.zeros((len(time), self.geometry.n_phases))
-        for k in range(self.geometry.n_phases):
-            phase_offset = -2 * np.pi * k / self.geometry.n_phases
-            dI_dt_phases[:, k] = -Im1 * self.w * np.sin(self.w * time + phase_offset + epsI1 - np.pi) - Im3 * 3 * self.w * np.sin(3 * (self.w * time + phase_offset) + epsI3 - np.pi)
-
-        V_phases = vind_phases + self.Rstat * current_phases + self.Lew * dI_dt_phases
+        V_phases = voltage_phases_from_flux(flux_phases, current_phases, theta_el, self.Rstat, self.w, self.Lew)
 
         L_d1_row = np.zeros((len(position), self.geometry.n_phases))
         L_q1_row = np.zeros((len(position), self.geometry.n_phases))

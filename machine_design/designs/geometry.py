@@ -77,7 +77,7 @@ class GeometryBase(ABC):
         # Band
         band_id = modeler.create_circle(
             origin=[0, 0, 0],
-            radius="(StatorDiaGap - (1.0 * Airgap))/2",
+            radius="(StatorDiaGap + RotorDiaGap)/4",
             # num_sides="mapping_angle",
             is_covered=True,
             name="Band",

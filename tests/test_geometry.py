@@ -55,7 +55,7 @@ class _DummyGeometry(GeometryBase):
         pass
 
 
-ROTOR_PARAMS = {"Airgap": "0.2mm", "RotorDiaGap": "StatorDiaGap-2*Airgap", "RotorDiaYoke": "25mm", "RotorPoles": "4"}
+ROTOR_PARAMS = {"RotorDiaGap": "79.6mm", "RotorDiaYoke": "25mm", "RotorPoles": "4"}
 WIND_PARAMS = {"WindingLayers": "1", "WindingCoilPitch": "9", "WindingNc": "10", "WindingParallelPaths": "1"}
 SLOT_PARAMS = {
     "StatorDiaGap": "80mm",
@@ -108,6 +108,6 @@ def test_reserved_name_check_is_case_insensitive():
 
 def test_missing_required_param_raises():
     rotor_params = dict(ROTOR_PARAMS)
-    del rotor_params["Airgap"]
-    with pytest.raises(ValueError, match="Airgap"):
+    del rotor_params["RotorDiaGap"]
+    with pytest.raises(ValueError, match="RotorDiaGap"):
         _DummyGeometry(rotor_params, WIND_PARAMS, SLOT_PARAMS, MOD_PARAMS)

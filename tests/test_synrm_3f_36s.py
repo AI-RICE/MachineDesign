@@ -30,8 +30,7 @@ def test_iron(geometry):
 def test_rotor_params(geometry):
     assert geometry.rotor.PolePairs == 2
     assert geometry.rotor.rotor_params == {
-        "Airgap": "0.225mm",
-        "RotorDiaGap": "StatorDiaGap-2*Airgap",
+        "RotorDiaGap": "78.55mm",
         "RotorDiaYoke": "25mm",
         "RotorPoles": "4",
     }

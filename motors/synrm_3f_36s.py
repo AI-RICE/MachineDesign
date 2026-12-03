@@ -15,8 +15,7 @@ from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_
 class Rotor(RotorBase):
     def set_rotor_params(self):
         self.rotor_params = {
-            "Airgap": "0.225mm",
-            "RotorDiaGap": "StatorDiaGap-2*Airgap",
+            "RotorDiaGap": "78.55mm",
             "RotorDiaYoke": "25mm",
             "RotorPoles": "4",
         }

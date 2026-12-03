@@ -39,9 +39,7 @@ class RotorBase(ABC):
 
     @property
     def rotor_r_max(self) -> float:
-        dia_stator_gap = mm_to_float(self.geometry.stator.slot_params["StatorDiaGap"])
-        airgap = mm_to_float(self.rotor_params["Airgap"])
-        return dia_stator_gap / 2 - airgap
+        return mm_to_float(self.rotor_params["RotorDiaGap"]) / 2
 
     def build_rotor(self, m2d: Maxwell2d) -> None:
         modeler = m2d.modeler

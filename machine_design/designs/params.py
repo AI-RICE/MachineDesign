@@ -26,7 +26,6 @@ class WindingParams(TypedDict):
 
 
 class RotorParams(TypedDict):
-    Airgap: str
     RotorDiaGap: str
     RotorDiaYoke: str
     RotorPoles: str

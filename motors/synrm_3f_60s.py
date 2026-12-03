@@ -9,14 +9,14 @@ __all__ = ["Computation", "Geometry", "Stator", "Winding"]
 
 
 class Stator(BaseStator):
-    def set_slot_params(self):
-        super().set_slot_params()
-        self.slot_params["StatorSlots"] = "60"
-        self.slot_params["StatorBs0"] = "1.5mm"
-        self.slot_params["StatorBs1"] = "2.0mm"
-        self.slot_params["StatorBs2"] = "2.85mm"
-        self.slot_params["StatorRs"] = "1.0mm"
-        self.slot_params["SetAngle"] = "6deg"
+    def set_stator_params(self):
+        super().set_stator_params()
+        self.stator_params["StatorSlots"] = "60"
+        self.stator_params["StatorBs0"] = "1.5mm"
+        self.stator_params["StatorBs1"] = "2.0mm"
+        self.stator_params["StatorBs2"] = "2.85mm"
+        self.stator_params["StatorRs"] = "1.0mm"
+        self.stator_params["SetAngle"] = "6deg"
 
 
 class Winding(BaseWinding):

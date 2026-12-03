@@ -36,8 +36,8 @@ def test_rotor_params(geometry):
     }
 
 
-def test_slot_params(geometry):
-    assert geometry.stator.slot_params == {
+def test_stator_params(geometry):
+    assert geometry.stator.stator_params == {
         "StatorDiaGap": "79mm",
         "StatorDiaYoke": "125mm",
         "StatorSlots": "36",
@@ -145,7 +145,7 @@ def test_mm_to_float(geometry):
 
 def test_mm_to_float_raises_without_mm_suffix(geometry):
     with pytest.raises(Exception):
-        mm_to_float(geometry.stator.slot_params["StatorSlots"])
+        mm_to_float(geometry.stator.stator_params["StatorSlots"])
 
 
 def test_extract_results_converts_units(computation):

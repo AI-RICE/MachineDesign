@@ -23,13 +23,13 @@ def computation2(geometry2):
     return Computation(geometry2)
 
 
-def test_slot_params_overrides_slot_number_bs1_bs2_setangle_only(base_geometry, geometry2):
-    expected = dict(base_geometry.stator.slot_params)
+def test_stator_params_overrides_slot_number_bs1_bs2_setangle_only(base_geometry, geometry2):
+    expected = dict(base_geometry.stator.stator_params)
     expected["StatorSlots"] = "40"
     expected["StatorBs1"] = "3.0mm"
     expected["StatorBs2"] = "4.3mm"
     expected["SetAngle"] = "9deg"
-    assert geometry2.stator.slot_params == expected
+    assert geometry2.stator.stator_params == expected
 
 
 def test_wind_params_overrides_nc_only(base_geometry, geometry2):

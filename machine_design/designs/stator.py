@@ -10,17 +10,17 @@ if TYPE_CHECKING:
 
 
 class StatorBase(ABC):
-    slot_params: StatorParams
+    stator_params: StatorParams
     iron: str = DEFAULT_IRON
 
     def __init__(self, geometry: "GeometryBase") -> None:
         self.geometry = geometry
-        self.set_slot_params()
-        check_required_params(self.slot_params, StatorParams.__required_keys__, self)
+        self.set_stator_params()
+        check_required_params(self.stator_params, StatorParams.__required_keys__, self)
         self.set_udp_par_list_stator()
 
     @abstractmethod
-    def set_slot_params(self): ...
+    def set_stator_params(self): ...
 
     @abstractmethod
     def set_udp_par_list_stator(self): ...

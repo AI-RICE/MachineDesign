@@ -7,8 +7,8 @@ from machine_design.designs.winding import WindingBase
 
 
 class _DummyStator(StatorBase):
-    def set_slot_params(self):
-        self.slot_params = self.geometry._slot_params
+    def set_stator_params(self):
+        self.stator_params = self.geometry._stator_params
 
     def set_udp_par_list_stator(self):
         pass
@@ -32,10 +32,10 @@ class _DummyRotor(RotorBase):
 
 
 class _DummyGeometry(GeometryBase):
-    def __init__(self, rotor_params, wind_params, slot_params, mod_params):
+    def __init__(self, rotor_params, wind_params, stator_params, mod_params):
         self._rotor_params = rotor_params
         self._wind_params = wind_params
-        self._slot_params = slot_params
+        self._stator_params = stator_params
         self._mod_params = mod_params
         super().__init__()
 
@@ -57,7 +57,7 @@ class _DummyGeometry(GeometryBase):
 
 ROTOR_PARAMS = {"RotorDiaGap": "79.6mm", "RotorDiaYoke": "25mm", "RotorPoles": "4"}
 WIND_PARAMS = {"WindingLayers": "1", "WindingCoilPitch": "9", "WindingNc": "10", "WindingParallelPaths": "1"}
-SLOT_PARAMS = {
+STATOR_PARAMS = {
     "StatorDiaGap": "80mm",
     "StatorDiaYoke": "125mm",
     "StatorSlots": "36",
@@ -76,13 +76,13 @@ MOD_PARAMS = {"StackLength": "85mm", "SymmetryFactor": "RotorPoles"}
 def _make_geometry(
     rotor_params: dict | None = None,
     wind_params: dict | None = None,
-    slot_params: dict | None = None,
+    stator_params: dict | None = None,
     mod_params: dict | None = None,
 ) -> _DummyGeometry:
     return _DummyGeometry(
         {**ROTOR_PARAMS, **(rotor_params or {})},
         {**WIND_PARAMS, **(wind_params or {})},
-        {**SLOT_PARAMS, **(slot_params or {})},
+        {**STATOR_PARAMS, **(stator_params or {})},
         {**MOD_PARAMS, **(mod_params or {})},
     )
 
@@ -103,11 +103,11 @@ def test_reserved_name_in_mod_params_raises():
 
 def test_reserved_name_check_is_case_insensitive():
     with pytest.raises(ValueError, match="z"):
-        _make_geometry(slot_params={"z": "1mm"})
+        _make_geometry(stator_params={"z": "1mm"})
 
 
 def test_missing_required_param_raises():
     rotor_params = dict(ROTOR_PARAMS)
     del rotor_params["RotorDiaGap"]
     with pytest.raises(ValueError, match="RotorDiaGap"):
-        _DummyGeometry(rotor_params, WIND_PARAMS, SLOT_PARAMS, MOD_PARAMS)
+        _DummyGeometry(rotor_params, WIND_PARAMS, STATOR_PARAMS, MOD_PARAMS)

@@ -32,8 +32,8 @@ class Rotor(RotorBase):
 
 
 class Stator(StatorBase):
-    def set_slot_params(self):
-        self.slot_params = {
+    def set_stator_params(self):
+        self.stator_params = {
             "StatorDiaGap": "79mm",
             "StatorDiaYoke": "125mm",
             "StatorSlots": "36",

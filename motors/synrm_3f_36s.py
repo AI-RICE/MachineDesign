@@ -79,46 +79,6 @@ class Geometry(GeometryBase):
             "SymmetryFactor": "RotorPoles",
         }
 
-    def build_stator(self, m2d: Maxwell2d) -> None:
-        self._push_variables(m2d)
-        self._build_vacuum_regions(m2d)
-        self._assign_rotor_motion(m2d)
-        self.stator.build_stator_core(m2d)
-        self.winding.build_stator_coils(m2d)
-        self._split_for_symmetry(m2d, [self.stator.stator_id, self.shaft_id, self.region_id, self.band_id])
-        self._assign_boundary_conditions(m2d)
-        self._assign_stator_mesh(m2d)
-
-        # core loss
-        m2d.set_core_losses("Stator", core_loss_on_field=False)
-
-    def _assign_rotor_motion(self, m2d: Maxwell2d) -> None:
-        m2d.assign_rotate_motion(
-            assignment="Band",
-            coordinate_system="Global",
-            axis="Z",
-            positive_movement=True,
-            start_position="InitPos",
-            angular_velocity="RotSpeed",
-            has_rotation_limits=False,
-        )
-
-    def _assign_stator_mesh(self, m2d: Maxwell2d) -> None:
-        m2d.mesh.assign_length_mesh(
-            assignment=self.winding.id_coils,
-            inside_selection=True,
-            maximum_length=3,
-            maximum_elements=None,
-            name="coils",
-        )
-        m2d.mesh.assign_length_mesh(
-            assignment=self.stator.stator_id,
-            inside_selection=True,
-            maximum_length=3,
-            maximum_elements=None,
-            name="stator",
-        )
-
 
 class Computation(ComputationBase):
     def set_oper_params(self):

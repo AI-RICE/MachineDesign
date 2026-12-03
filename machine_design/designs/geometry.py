@@ -22,6 +22,9 @@ class GeometryBase(ABC):
         check_no_reserved_variable_names(self.stator.stator_params, self.winding.wind_params, self.rotor.rotor_params, self.mod_params)
 
     @abstractmethod
+    def set_rotor(self): ...
+
+    @abstractmethod
     def set_stator(self): ...
 
     @abstractmethod
@@ -30,11 +33,45 @@ class GeometryBase(ABC):
     @abstractmethod
     def set_mod_params(self): ...
 
-    @abstractmethod
-    def set_rotor(self): ...
+    def build_stator(self, m2d: Maxwell2d) -> None:
+        self._push_variables(m2d)
+        self._build_vacuum_regions(m2d)
+        self._assign_rotor_motion(m2d)
+        self.stator.build_stator_core(m2d)
+        self.winding.build_stator_coils(m2d)
+        self._split_for_symmetry(m2d, [self.stator.stator_id, self.shaft_id, self.region_id, self.band_id])
+        self._assign_boundary_conditions(m2d)
+        self._assign_stator_mesh(m2d)
 
-    @abstractmethod
-    def build_stator(self, m2d: Maxwell2d) -> None: ...
+        # core loss
+        m2d.set_core_losses("Stator", core_loss_on_field=False)
+
+    def _assign_rotor_motion(self, m2d: Maxwell2d) -> None:
+        m2d.assign_rotate_motion(
+            assignment="Band",
+            coordinate_system="Global",
+            axis="Z",
+            positive_movement=True,
+            start_position="InitPos",
+            angular_velocity="RotSpeed",
+            has_rotation_limits=False,
+        )
+
+    def _assign_stator_mesh(self, m2d: Maxwell2d) -> None:
+        m2d.mesh.assign_length_mesh(
+            assignment=self.winding.id_coils,
+            inside_selection=True,
+            maximum_length=3,
+            maximum_elements=None,
+            name="coils",
+        )
+        m2d.mesh.assign_length_mesh(
+            assignment=self.stator.stator_id,
+            inside_selection=True,
+            maximum_length=3,
+            maximum_elements=None,
+            name="stator",
+        )
 
     def build_rotor(self, m2d: Maxwell2d) -> None:
         self.rotor.build_rotor(m2d)

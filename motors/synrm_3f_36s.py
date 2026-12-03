@@ -63,13 +63,13 @@ class Winding(RectangleWinding):
 
 
 class Geometry(GeometryBase):
-    def set_rotor(self):
+    def create_rotor(self):
         self.rotor = Rotor()
 
-    def set_stator(self):
+    def create_stator(self):
         self.stator = Stator()
 
-    def set_winding(self):
+    def create_winding(self):
         self.winding = Winding()
 
     def set_mod_params(self):

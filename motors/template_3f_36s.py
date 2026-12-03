@@ -105,7 +105,7 @@ class Rotor(Rotor3f36s):
         return np.array([np.min(y_local), np.ptp(y_local), np.ptp(x_local)])
 
 class Geometry(Geometry3f36s):
-    def set_rotor(self):
+    def create_rotor(self):
         self.rotor = Rotor()
 
     def build_model(self, m2d: Maxwell2d) -> None:

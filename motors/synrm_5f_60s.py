@@ -30,8 +30,8 @@ class Winding(BaseWinding):
 
 
 class Geometry(BaseGeometry):
-    def set_stator(self):
+    def create_stator(self):
         self.stator = Stator()
 
-    def set_winding(self):
+    def create_winding(self):
         self.winding = Winding()

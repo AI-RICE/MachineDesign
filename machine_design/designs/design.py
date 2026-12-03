@@ -15,7 +15,7 @@ class Design:
     def create(cls, project_name: str, design_name: str, file_name: str, geometry: GeometryBase, computation: ComputationBase, **kwargs) -> "Design":
         m2d = Maxwell2d(project=project_name, design=design_name, solution_type="TransientXY", **kwargs)
         obj = cls(m2d, geometry, computation)
-        obj.add_stator()
+        obj.add_model()
         obj.save_project(file_name)
         return obj
 
@@ -29,7 +29,7 @@ class Design:
 
         return cls(m2d, geometry, computation)
 
-    def add_stator(self) -> None:
+    def add_model(self) -> None:
         self.computation.push_variables(self.m2d)
         self.geometry.build_model(self.m2d)
         self.computation.create_setup(self.m2d)

@@ -20,7 +20,7 @@ class Rotor(Rotor3f36s):
 
 
 class Geometry(Geometry3f36s):
-    def set_rotor(self):
+    def create_rotor(self):
         self.rotor = Rotor()
 
     def build_model(self, m2d: Maxwell2d) -> None:

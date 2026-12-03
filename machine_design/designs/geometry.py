@@ -15,20 +15,20 @@ class GeometryBase(ABC):
     winding: WindingBase
 
     def __init__(self) -> None:
-        self.set_stator()
-        self.set_winding()
-        self.set_rotor()
+        self.create_stator()
+        self.create_winding()
+        self.create_rotor()
         self.set_mod_params()
         check_no_reserved_variable_names(self.stator.stator_params, self.winding.wind_params, self.rotor.rotor_params, self.mod_params)
 
     @abstractmethod
-    def set_rotor(self): ...
+    def create_rotor(self): ...
 
     @abstractmethod
-    def set_stator(self): ...
+    def create_stator(self): ...
 
     @abstractmethod
-    def set_winding(self): ...
+    def create_winding(self): ...
 
     @abstractmethod
     def set_mod_params(self): ...

@@ -51,16 +51,16 @@ class _DummyGeometry(GeometryBase):
         self._mod_params = mod_params
         super().__init__()
 
-    def set_stator(self):
+    def create_stator(self):
         self.stator = _DummyStator(self._stator_params)
 
-    def set_winding(self):
+    def create_winding(self):
         self.winding = _DummyWinding(self._wind_params)
 
     def set_mod_params(self):
         self.mod_params = self._mod_params
 
-    def set_rotor(self):
+    def create_rotor(self):
         self.rotor = _DummyRotor(self._rotor_params)
 
     def build_model(self, m2d):

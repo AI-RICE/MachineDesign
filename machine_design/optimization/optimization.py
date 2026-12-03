@@ -52,7 +52,7 @@ def objective_single(X: Tensor, design, generator, bounds, NUM_CORES, **kwargs) 
     return torch.tensor([f1, f2])
 
 
-def init_points(root, method):
+def _init_points(root, method, y_fn):
     results = pd.read_csv(f"{root}/metadata.csv")
     results = results[~results["T"].isnull()]
     results = results[results["method"] == method]
@@ -70,12 +70,20 @@ def init_points(root, method):
                     X.append(y)
             else:
                 X.append(x)
-        Y = objective_transform(r["T"], r["ripple"])
+        Y = y_fn(r)
 
         Xs.append(torch.Tensor(X))
         Ys.append(torch.Tensor(Y))
 
     return torch.stack(Xs), torch.stack(Ys)
+
+
+def init_points(root, method):
+    return _init_points(root, method, lambda r: objective_transform(r["T"], r["ripple"]))
+
+
+def init_points_current(root, method):  # with _current means for geometry+currents optimization
+    return _init_points(root, method, lambda r: objective_transform_current(r["loss"], r["T"], r["ripple"], r["voltage"]))
 
 
 def current_peak(current, harmonics, n_points=720):  # h(theta)*i_s
@@ -153,29 +161,3 @@ def objective_single_current(X: Tensor, design, generator, current_n, bounds, NU
     loss = joule_loss(current, design.geometry.n_phases, design.computation.Rstat)
     f1, f2, f3, f4 = objective_transform_current(loss, TorAvg, TorRippleRms, V_peak, **kwargs)
     return torch.tensor([f1, f2, f3, f4])
-
-
-def init_points_current(root, method):
-    results = pd.read_csv(f"{root}/metadata.csv")
-    results = results[~results["T"].isnull()]
-    results = results[results["method"] == method]
-    results["path"] = [f"{root}/design_{row['method']}_{row['design']}.pkl" for _, row in results.iterrows()]
-
-    Xs, Ys = [], []
-    for _, r in results.iterrows():
-        with open(r["path"], "rb") as f:
-            params = pickle.load(f)
-
-        X = []
-        for x in params:
-            if isinstance(x, Iterable):
-                for y in x:
-                    X.append(y)
-            else:
-                X.append(x)
-        Y = objective_transform_current(r["loss"], r["T"], r["ripple"], r["voltage"])
-
-        Xs.append(torch.Tensor(X))
-        Ys.append(torch.Tensor(Y))
-
-    return torch.stack(Xs), torch.stack(Ys)

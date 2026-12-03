@@ -63,6 +63,9 @@ class Winding(RectangleWinding):
 
 
 class Geometry(GeometryBase):
+    def set_rotor(self):
+        self.rotor = Rotor()
+
     def set_stator(self):
         self.stator = Stator()
 
@@ -75,9 +78,6 @@ class Geometry(GeometryBase):
             "ModelLength": "85mm",
             "SymmetryFactor": "RotorPoles",
         }
-
-    def set_rotor(self):
-        self.rotor = Rotor()
 
     def build_stator(self, m2d: Maxwell2d) -> None:
         self._push_stator_variables(m2d)

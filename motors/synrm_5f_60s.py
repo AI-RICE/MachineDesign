@@ -7,8 +7,9 @@ phases. Excitation is dq1 + dq3.
 from .synrm_5f_40s import Computation
 from .synrm_5f_40s import Geometry as BaseGeometry
 from .synrm_5f_40s import Stator as BaseStator
+from .synrm_5f_40s import Winding as BaseWinding
 
-__all__ = ["Computation", "Geometry", "Stator"]
+__all__ = ["Computation", "Geometry", "Stator", "Winding"]
 
 
 class Stator(BaseStator):
@@ -21,14 +22,19 @@ class Stator(BaseStator):
         self.slot_params["SetAngle"] = "6deg"
 
 
+class Winding(BaseWinding):
+    def set_winds_params(self):
+        super().set_winds_params()
+        self.wind_params["CoilPitch"] = "15"
+
+
 class Geometry(BaseGeometry):
     def set_stator(self):
         self.stator = Stator(self)
 
+    def set_winding(self):
+        self.winding = Winding(self)
+
     def set_geom_params(self):
         super().set_geom_params()
         self.geom_params["SlotNumber"] = "60"
-
-    def set_winds_params(self):
-        super().set_winds_params()
-        self.wind_params["CoilPitch"] = "15"

@@ -51,7 +51,7 @@ def test_slot_params(geometry):
 
 
 def test_wind_params(geometry):
-    assert geometry.wind_params == {
+    assert geometry.winding.wind_params == {
         "Layers": "1",
         "ParallelPaths": "1",
         "CoilPitch": "9",

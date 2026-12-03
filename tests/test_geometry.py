@@ -2,6 +2,7 @@ import pytest
 
 from machine_design.designs.geometry import GeometryBase
 from machine_design.designs.stator import StatorBase
+from machine_design.designs.winding import WindingBase
 
 
 class _DummyStator(StatorBase):
@@ -12,6 +13,14 @@ class _DummyStator(StatorBase):
         pass
 
     def build_stator_core(self, m2d):
+        pass
+
+
+class _DummyWinding(WindingBase):
+    def set_winds_params(self):
+        self.wind_params = self.geometry._wind_params
+
+    def build_stator_coils(self, m2d):
         pass
 
 
@@ -32,8 +41,8 @@ class _DummyGeometry(GeometryBase):
     def set_stator(self):
         self.stator = _DummyStator(self)
 
-    def set_winds_params(self):
-        self.wind_params = self._wind_params
+    def set_winding(self):
+        self.winding = _DummyWinding(self)
 
     def set_mod_params(self):
         self.mod_params = self._mod_params

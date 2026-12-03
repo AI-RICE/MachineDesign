@@ -8,6 +8,7 @@ from machine_design.designs.computation import ComputationBase
 from machine_design.designs.geometry import GeometryBase
 from machine_design.designs.rotor import RotorBase
 from machine_design.designs.stator import StatorBase
+from machine_design.designs.winding import WindingBase
 from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_phases_from_flux
 
 
@@ -75,6 +76,38 @@ class Stator(StatorBase):
         return stator_id
 
 
+class Winding(WindingBase):
+    def set_winds_params(self):
+        self.n_phases = 3
+        self.wind_params = {
+            "Layers": "1",
+            "ParallelPaths": "1",
+            "CoilPitch": "9",  # coil pitch in slots
+            "SlotLiner": "0.3mm",
+            "SpaceLayers": "0.2mm",
+            "Nc": "68/Layers",  # turns per coil
+        }
+
+    def build_stator_coils(self, m2d: Maxwell2d):
+        modeler = m2d.modeler
+        assert isinstance(modeler, Modeler2D)
+
+        id_coils = []
+        for i_layer in range(int(self.wind_params["Layers"])):
+            coil_id = modeler.create_rectangle(
+                origin=[f"DiaStatorGap/2+Hs0+Hs1+SlotLiner+{i_layer}*((Hs2+Rs/2-2*SlotLiner-(Layers-1)*SpaceLayers)/Layers+SpaceLayers)", "-(Bs1/2-SlotLiner)", 0],
+                sizes=["(Hs2+Rs/2-2*SlotLiner-(Layers-1)*SpaceLayers)/Layers", "Bs1-2*SlotLiner", 0],
+                name=f"Coil{i_layer}",
+                material="copper",
+            )
+
+            modeler.rotate(assignment=coil_id, axis="Z", angle="360deg/SlotNumber/2")
+            coil_id.duplicate_around_axis(axis="Z", angle="360deg/SlotNumber", clones="SlotNumber/Poles", create_new_objects=True)
+            id_coils += modeler.get_objects_w_string(string_name=f"Coil{i_layer}", case_sensitive=True)
+
+        return id_coils
+
+
 class Geometry(GeometryBase):
     def set_iron(self):
         self.Fe = "Cogent Power - M350-50A, B-H at 50Hz"
@@ -93,19 +126,11 @@ class Geometry(GeometryBase):
     def set_stator(self):
         self.stator = Stator(self)
 
-    def set_winds_params(self):
-        self.wind_params = {
-            "Layers": "1",
-            "ParallelPaths": "1",
-            "CoilPitch": "9",  # coil pitch in slots
-            "SlotLiner": "0.3mm",
-            "SpaceLayers": "0.2mm",
-            "Nc": "68/Layers",  # turns per coil
-        }
+    def set_winding(self):
+        self.winding = Winding(self)
 
     def set_mod_params(self):
         self.PolePairs = 2
-        self.n_phases = 3
         self.mod_params = {
             "Poles": f"2*{self.PolePairs}",
             "ModelLength": "85mm",
@@ -125,7 +150,7 @@ class Geometry(GeometryBase):
         shaft_id, region_id, band_id = self._build_vacuum_regions(m2d)
         self._assign_rotor_motion(m2d)
         stator_id = self.stator.build_stator_core(m2d)
-        id_coils = self._build_stator_coils(m2d)
+        id_coils = self.winding.build_stator_coils(m2d)
         self._split_for_symmetry(m2d, [stator_id, shaft_id, region_id, band_id])
         self._assign_boundary_conditions(m2d)
         self._assign_stator_mesh(m2d, stator_id, id_coils)
@@ -137,7 +162,7 @@ class Geometry(GeometryBase):
         self.shaft_id = shaft_id
         self.region_id = region_id
         self.band_id = band_id
-        self.id_coils = id_coils
+        self.winding.id_coils = id_coils
 
     def _assign_rotor_motion(self, m2d: Maxwell2d) -> None:
         m2d.assign_rotate_motion(
@@ -149,25 +174,6 @@ class Geometry(GeometryBase):
             angular_velocity="RotSpeed",
             has_rotation_limits=False,
         )
-
-    def _build_stator_coils(self, m2d: Maxwell2d):
-        modeler = m2d.modeler
-        assert isinstance(modeler, Modeler2D)
-
-        id_coils = []
-        for i_layer in range(int(self.wind_params["Layers"])):
-            coil_id = modeler.create_rectangle(
-                origin=[f"DiaStatorGap/2+Hs0+Hs1+SlotLiner+{i_layer}*((Hs2+Rs/2-2*SlotLiner-(Layers-1)*SpaceLayers)/Layers+SpaceLayers)", "-(Bs1/2-SlotLiner)", 0],
-                sizes=["(Hs2+Rs/2-2*SlotLiner-(Layers-1)*SpaceLayers)/Layers", "Bs1-2*SlotLiner", 0],
-                name=f"Coil{i_layer}",
-                material="copper",
-            )
-
-            modeler.rotate(assignment=coil_id, axis="Z", angle="360deg/SlotNumber/2")
-            coil_id.duplicate_around_axis(axis="Z", angle="360deg/SlotNumber", clones="SlotNumber/Poles", create_new_objects=True)
-            id_coils += modeler.get_objects_w_string(string_name=f"Coil{i_layer}", case_sensitive=True)
-
-        return id_coils
 
     def _assign_stator_mesh(self, m2d: Maxwell2d, stator_id, id_coils) -> None:
         m2d.mesh.assign_length_mesh(
@@ -208,7 +214,7 @@ class Computation(ComputationBase):
 
     def assign_stator_coils(self, m2d: Maxwell2d) -> None:
         # Excitations
-        m = self.geometry.n_phases
+        m = self.geometry.winding.n_phases
         phase_currents = [f"Im * cos(w*Time-{360 * k / m}deg+epsI)" for k in range(m)]
         self.assign_phase_windings(m2d, phase_currents)
 
@@ -239,10 +245,10 @@ class Computation(ComputationBase):
 
         V_phases = voltage_phases_from_flux(flux_phases, current_phases, theta_el, self.Rstat, self.w, self.Lew)
 
-        L_d_row = np.zeros((len(position), self.geometry.n_phases))
-        L_q_row = np.zeros((len(position), self.geometry.n_phases))
+        L_d_row = np.zeros((len(position), self.geometry.winding.n_phases))
+        L_q_row = np.zeros((len(position), self.geometry.winding.n_phases))
         for i, L_row in enumerate(L_raw):
-            L_d_row[:, i], L_q_row[:, i] = (v * m for v, m in zip(to_dq(L_row, theta_el, harmonic=1), (self.geometry.n_phases / 2, -self.geometry.n_phases / 2)))
+            L_d_row[:, i], L_q_row[:, i] = (v * m for v, m in zip(to_dq(L_row, theta_el, harmonic=1), (self.geometry.winding.n_phases / 2, -self.geometry.winding.n_phases / 2)))
 
         L_d, _ = to_dq(L_d_row, theta_el, harmonic=1)
         _, L_q_raw = to_dq(L_q_row, theta_el, harmonic=1)

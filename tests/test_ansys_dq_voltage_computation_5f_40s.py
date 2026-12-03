@@ -165,9 +165,9 @@ def test_voltage_from_flux_matches_induced_voltage(results_by_frequency):
     epsI3 = np.arctan2(computation.Iq3, computation.Id3)
 
     time = np.array(solutions.primary_sweep_values)
-    dI_dt_phases = np.zeros((len(time), geometry.n_phases))
-    for k in range(geometry.n_phases):
-        phase_offset = -2 * np.pi * k / geometry.n_phases
+    dI_dt_phases = np.zeros((len(time), geometry.winding.n_phases))
+    for k in range(geometry.winding.n_phases):
+        phase_offset = -2 * np.pi * k / geometry.winding.n_phases
         dI_dt_phases[:, k] = -Im1 * computation.w * np.sin(computation.w * time + phase_offset + epsI1 - np.pi) - Im3 * 3 * computation.w * np.sin(3 * (computation.w * time + phase_offset) + epsI3 - np.pi)
 
     V_rest_phases = computation.Rstat * current_phases + computation.Lew * dI_dt_phases

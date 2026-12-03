@@ -12,6 +12,7 @@ from machine_design.generic.transforms import electrical_angle, to_dq, voltage_f
 
 from .synrm_3f_36s import Geometry as BaseGeometry
 from .synrm_3f_36s import Stator as BaseStator
+from .synrm_3f_36s import Winding as BaseWinding
 
 
 class Stator(BaseStator):
@@ -22,21 +23,23 @@ class Stator(BaseStator):
         self.slot_params["SetAngle"] = "9deg"
 
 
+class Winding(BaseWinding):
+    def set_winds_params(self):
+        super().set_winds_params()
+        self.wind_params["Nc"] = "113/Layers"
+        self.n_phases = 5
+
+
 class Geometry(BaseGeometry):
     def set_stator(self):
         self.stator = Stator(self)
 
+    def set_winding(self):
+        self.winding = Winding(self)
+
     def set_geom_params(self):
         super().set_geom_params()
         self.geom_params["SlotNumber"] = "40"
-
-    def set_winds_params(self):
-        super().set_winds_params()
-        self.wind_params["Nc"] = "113/Layers"
-
-    def set_mod_params(self):
-        super().set_mod_params()
-        self.n_phases = 5
 
 
 class Computation(ComputationBase):
@@ -66,7 +69,7 @@ class Computation(ComputationBase):
 
     def assign_stator_coils(self, m2d: Maxwell2d) -> None:
         # Excitations
-        m = self.geometry.n_phases
+        m = self.geometry.winding.n_phases
         phase_currents = [f"Im1 * cos(w*Time-{360 * k / m}deg+epsI1-pi)+Im3*cos(3*(w*Time-{360 * k / m}deg)+epsI3-pi)" for k in range(m)]
         self.assign_phase_windings(m2d, phase_currents)
 
@@ -102,13 +105,13 @@ class Computation(ComputationBase):
 
         V_phases = voltage_phases_from_flux(flux_phases, current_phases, theta_el, self.Rstat, self.w, self.Lew)
 
-        L_d1_row = np.zeros((len(position), self.geometry.n_phases))
-        L_q1_row = np.zeros((len(position), self.geometry.n_phases))
-        L_d3_row = np.zeros((len(position), self.geometry.n_phases))
-        L_q3_row = np.zeros((len(position), self.geometry.n_phases))
+        L_d1_row = np.zeros((len(position), self.geometry.winding.n_phases))
+        L_q1_row = np.zeros((len(position), self.geometry.winding.n_phases))
+        L_d3_row = np.zeros((len(position), self.geometry.winding.n_phases))
+        L_q3_row = np.zeros((len(position), self.geometry.winding.n_phases))
         for i, L_row in enumerate(L_raw):
-            L_d1_row[:, i], L_q1_row[:, i] = (v * self.geometry.n_phases / 2 for v in to_dq(L_row, theta_el, harmonic=1))
-            L_d3_row[:, i], L_q3_row[:, i] = (v * self.geometry.n_phases / 2 for v in to_dq(L_row, theta_el, harmonic=3))
+            L_d1_row[:, i], L_q1_row[:, i] = (v * self.geometry.winding.n_phases / 2 for v in to_dq(L_row, theta_el, harmonic=1))
+            L_d3_row[:, i], L_q3_row[:, i] = (v * self.geometry.winding.n_phases / 2 for v in to_dq(L_row, theta_el, harmonic=3))
 
         Ld1, Ld1q1 = to_dq(L_d1_row, theta_el, harmonic=1)
         Lq1d1, Lq1 = to_dq(L_q1_row, theta_el, harmonic=1)
@@ -124,7 +127,7 @@ class Computation(ComputationBase):
         Flux_e_d3 = Flux_d3 - (Ld3d1 * I_d1 + Ld3q1 * I_q1 + Ld3 * I_d3 + Ld3q3 * I_q3)
         Flux_e_q3 = Flux_q3 - (Lq3d1 * I_d1 + Lq3q1 * I_q1 + Lq3d3 * I_d3 + Lq3 * I_q3)
 
-        # Torque_dq = self.geometry.n_phases / 2 * self.geometry.PolePairs * ((Flux_d1 * I_q1 - Flux_q1 * I_d1) + 3 * (Flux_d3 * I_q3 - Flux_q3 * I_d3))
+        # Torque_dq = self.geometry.winding.n_phases / 2 * self.geometry.PolePairs * ((Flux_d1 * I_q1 - Flux_q1 * I_d1) + 3 * (Flux_d3 * I_q3 - Flux_q3 * I_d3))
 
         out = {
             "V_d1": V_d1,

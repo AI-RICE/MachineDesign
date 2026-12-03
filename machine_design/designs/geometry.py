@@ -6,21 +6,23 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 from .reserved_variables import check_no_reserved_variable_names
 from .rotor import RotorBase
 from .stator import StatorBase
+from .winding import WindingBase
 
 
 class GeometryBase(ABC):
     rotor: RotorBase
     stator: StatorBase
+    winding: WindingBase
 
     def __init__(self) -> None:
         self.set_iron()
         self.set_geom_params()
         self.set_stator()
-        self.set_winds_params()
+        self.set_winding()
         self.set_mod_params()
         self.set_rotor()
         self.set_derived_params()
-        check_no_reserved_variable_names(self.geom_params, self.wind_params, self.stator.slot_params, self.mod_params)
+        check_no_reserved_variable_names(self.geom_params, self.winding.wind_params, self.stator.slot_params, self.mod_params)
 
     @abstractmethod
     def set_iron(self): ...
@@ -32,7 +34,7 @@ class GeometryBase(ABC):
     def set_stator(self): ...
 
     @abstractmethod
-    def set_winds_params(self): ...
+    def set_winding(self): ...
 
     @abstractmethod
     def set_mod_params(self): ...
@@ -60,7 +62,7 @@ class GeometryBase(ABC):
         for item in [self.shaft_id, self.region_id, self.band_id]:
             self._set_appearance(item, (0, 255, 255), 0.95)
         self._set_appearance(self.stator.stator_id, (192, 192, 192), 0.0)
-        for name in self.id_coils:
+        for name in self.winding.id_coils:
             self._set_appearance(m2d.modeler[name], (255, 128, 0), 0.0)
         self._set_appearance(self.rotor.rotor_id, (192, 192, 192), 0.0)
 
@@ -71,7 +73,7 @@ class GeometryBase(ABC):
         modeler.model_units = "mm"
         for k, v in self.geom_params.items():
             m2d[k] = v
-        for k, v in self.wind_params.items():
+        for k, v in self.winding.wind_params.items():
             m2d[k] = v
         for k, v in self.stator.slot_params.items():
             m2d[k] = v

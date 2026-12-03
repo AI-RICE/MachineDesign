@@ -14,11 +14,10 @@ from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_
 
 class Rotor(RotorBase):
     def set_rotor_params(self):
-        self.PolePairs = 2
         self.rotor_params = {
             "DiaShaft": "25mm",
             "Airgap": "0.225mm",
-            "Poles": f"2*{self.PolePairs}",
+            "Poles": "4",
         }
 
     def set_rot_points(self):

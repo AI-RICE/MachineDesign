@@ -19,6 +19,7 @@ class _DummyStator(StatorBase):
 
 class _DummyWinding(WindingBase):
     def set_winds_params(self):
+        self.n_phases = 3
         self.wind_params = self.geometry._wind_params
 
     def build_stator_coils(self, m2d):

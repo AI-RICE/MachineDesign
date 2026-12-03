@@ -31,7 +31,7 @@ def test_rotor_params(geometry):
     assert geometry.rotor.rotor_params == {
         "DiaShaft": "25mm",
         "Airgap": "0.225mm",
-        "Poles": "2*2",
+        "Poles": "4",
     }
 
 

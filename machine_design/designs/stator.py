@@ -3,14 +3,19 @@ from typing import TYPE_CHECKING
 
 from ansys.aedt.core import Maxwell2d
 
+from .params import StatorParams, check_required_params
+
 if TYPE_CHECKING:
     from .geometry import GeometryBase
 
 
 class StatorBase(ABC):
+    slot_params: StatorParams
+
     def __init__(self, geometry: "GeometryBase") -> None:
         self.geometry = geometry
         self.set_slot_params()
+        check_required_params(self.slot_params, StatorParams.__required_keys__, self)
         self.set_udp_par_list_stator()
 
     @abstractmethod

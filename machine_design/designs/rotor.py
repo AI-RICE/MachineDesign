@@ -5,6 +5,7 @@ import numpy as np
 from ansys.aedt.core import Maxwell2d
 from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
+from .params import RotorParams, check_required_params
 from .units import mm_to_float
 
 if TYPE_CHECKING:
@@ -12,17 +13,24 @@ if TYPE_CHECKING:
 
 
 class RotorBase(ABC):
+    rotor_params: RotorParams
+
     def __init__(self, geometry: "GeometryBase") -> None:
         self.geometry = geometry
         self.magnet_ids = []
         self.magnet_cs_ids = []
         self.set_rotor_params()
+        check_required_params(self.rotor_params, RotorParams.__required_keys__, self)
         self.set_rot_points()
 
     @abstractmethod
     def set_rotor_params(self): ...
 
     def set_rot_points(self): ...
+
+    @property
+    def PolePairs(self) -> int:
+        return int(self.rotor_params["Poles"]) // 2
 
     @property
     def rotor_r_min(self) -> float:

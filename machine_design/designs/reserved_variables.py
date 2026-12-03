@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+
 # Ansys intrinsic/reserved variable names
 reserved_variable_names = frozenset(
     name.lower()
@@ -72,7 +74,7 @@ reserved_variable_names = frozenset(
 )
 
 
-def check_no_reserved_variable_names(*param_dicts: dict) -> None:
+def check_no_reserved_variable_names(*param_dicts: Mapping[str, object]) -> None:
     for params in param_dicts:
         for name in params:
             if name.lower() in reserved_variable_names:

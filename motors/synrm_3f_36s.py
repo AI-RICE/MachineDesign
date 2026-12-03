@@ -2,13 +2,12 @@
 
 import numpy as np
 from ansys.aedt.core import Maxwell2d
-from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
 from machine_design.designs.computation import ComputationBase
 from machine_design.designs.geometry import GeometryBase
 from machine_design.designs.rotor import RotorBase
 from machine_design.designs.templates import SlotCoreStator
-from machine_design.designs.winding import WindingBase
+from machine_design.designs.winding import RectangleWinding
 from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_phases_from_flux
 
 
@@ -50,7 +49,7 @@ class Stator(SlotCoreStator):
         }
 
 
-class Winding(WindingBase):
+class Winding(RectangleWinding):
     def set_winds_params(self):
         self.n_phases = 3
         self.wind_params = {
@@ -61,25 +60,6 @@ class Winding(WindingBase):
             "WindingSpaceLayers": "0.2mm",
             "WindingNc": "68/WindingLayers",  # turns per coil
         }
-
-    def build_stator_coils(self, m2d: Maxwell2d):
-        modeler = m2d.modeler
-        assert isinstance(modeler, Modeler2D)
-
-        id_coils = []
-        for i_layer in range(int(self.wind_params["WindingLayers"])):
-            coil_id = modeler.create_rectangle(
-                origin=[f"StatorDiaGap/2+StatorHs0+StatorHs1+WindingSlotLiner+{i_layer}*((StatorHs2+StatorRs/2-2*WindingSlotLiner-(WindingLayers-1)*WindingSpaceLayers)/WindingLayers+WindingSpaceLayers)", "-(StatorBs1/2-WindingSlotLiner)", 0],
-                sizes=["(StatorHs2+StatorRs/2-2*WindingSlotLiner-(WindingLayers-1)*WindingSpaceLayers)/WindingLayers", "StatorBs1-2*WindingSlotLiner", 0],
-                name=f"Coil{i_layer}",
-                material="copper",
-            )
-
-            modeler.rotate(assignment=coil_id, axis="Z", angle="360deg/StatorSlots/2")
-            coil_id.duplicate_around_axis(axis="Z", angle="360deg/StatorSlots", clones="StatorSlots/RotorPoles", create_new_objects=True)
-            id_coils += modeler.get_objects_w_string(string_name=f"Coil{i_layer}", case_sensitive=True)
-
-        return id_coils
 
 
 class Geometry(GeometryBase):

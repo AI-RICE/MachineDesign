@@ -25,6 +25,11 @@ class WindingParams(TypedDict):
     WindingParallelPaths: str
 
 
+class RectangleWindingParams(WindingParams):
+    WindingSlotLiner: str
+    WindingSpaceLayers: str
+
+
 class RotorParams(TypedDict):
     RotorDiaGap: str
     RotorDiaYoke: str

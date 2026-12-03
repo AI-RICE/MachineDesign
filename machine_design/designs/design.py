@@ -41,11 +41,15 @@ class Design:
         self.geometry.rotor.add_rotor_barrier(self.m2d, barrier_points, segment_type)
 
     def add_rotor_magnet(self, magnet_points, segment_type=None) -> None:
-        self.geometry.rotor.add_rotor_magnet(self.m2d, magnet_points, segment_type=segment_type)
+        magnets = self.geometry.rotor.magnets
+        assert magnets is not None, f"{type(self.geometry.rotor).__name__} has no magnets"
+        magnets.add(self.m2d, magnet_points, segment_type=segment_type)
 
     def delete_rotor(self) -> None:
         self.computation.delete_rotor_mesh()
         self.geometry.rotor.delete_rotor(self.m2d)
+        if self.geometry.rotor.magnets is not None:
+            self.geometry.rotor.magnets.delete(self.m2d)
 
     def compute(self, *args, NUM_CORES: int = 1):
         return self.computation.compute(self.m2d, self.geometry.rotor.rotor_id, *args, NUM_CORES=NUM_CORES)

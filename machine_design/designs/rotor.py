@@ -10,18 +10,23 @@ from .units import mm_to_float
 class RotorBase(ABC):
     rotor_params: RotorParams
     iron: str = DEFAULT_IRON
+    rot_points: list
+    magnets: "Magnets | None"
 
     def __init__(self) -> None:
-        self.magnet_ids = []
-        self.magnet_cs_ids = []
         self.set_rotor_params()
         check_required_params(self.rotor_params, RotorParams.__required_keys__, self)
         self.set_rot_points()
+        self.create_magnets()
 
     @abstractmethod
     def set_rotor_params(self): ...
 
-    def set_rot_points(self): ...
+    def set_rot_points(self) -> None:
+        self.rot_points = []
+
+    def create_magnets(self) -> None:
+        self.magnets = None
 
     @property
     def PolePairs(self) -> int:
@@ -42,8 +47,6 @@ class RotorBase(ABC):
         rotor_id = modeler.create_polyline(points=self.rot_points, segment_type=["Arc", "Line", "Arc"], cover_surface=True, name="Rotor")
         self.rotor_id = rotor_id
         rotor_id.material_name = self.iron
-        self.magnet_ids = []
-        self.magnet_cs_ids = []
 
     def add_rotor_barrier(self, m2d: Maxwell2d, barrier_points, segment_type=None) -> None:
         modeler = m2d.modeler
@@ -68,16 +71,15 @@ class RotorBase(ABC):
         assert isinstance(m2d.modeler, Modeler2D)
         m2d.modeler.delete(self.rotor_id)
 
-        if self.magnet_ids:
-            m2d.modeler.delete(self.magnet_ids)
-        self.magnet_ids = []
 
-        # Delete after the magnets, which reference them
-        for cs in self.magnet_cs_ids:
-            cs.delete()
+class Magnets:
+    def __init__(self, material: str, props: dict) -> None:
+        self.material = material
+        self.props = props
+        self.magnet_ids = []
         self.magnet_cs_ids = []
 
-    def add_rotor_magnet(self, m2d: Maxwell2d, magnet_points, segment_type=None) -> None:
+    def add(self, m2d: Maxwell2d, magnet_points, segment_type=None) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
@@ -98,15 +100,25 @@ class RotorBase(ABC):
         mag_id = modeler.create_polyline(points=points_str, segment_type=segment_type, close_surface=True, cover_surface=True, name="Magnet")
         self.magnet_ids.append(mag_id)
 
-        self.assign_magnet_cs(m2d, mag_id, cs_angle_deg)
-        mag_id.material_name = self.magnet
+        self.assign_cs(m2d, mag_id, cs_angle_deg)
+        mag_id.material_name = self.material
         mag_id.solve_inside = True
         mag_id.color = (255, 0, 0)
         mag_id.transparency = 0.0
 
         modeler.set_working_coordinate_system("Global")
 
-    def _create_magnet_cs(self, m2d: Maxwell2d, name: str, angle_deg: float) -> None:
+    def delete(self, m2d: Maxwell2d) -> None:
+        if self.magnet_ids:
+            m2d.modeler.delete(self.magnet_ids)
+        self.magnet_ids = []
+
+        # Delete after the magnets, which reference them
+        for cs in self.magnet_cs_ids:
+            cs.delete()
+        self.magnet_cs_ids = []
+
+    def _create_cs(self, m2d: Maxwell2d, name: str, angle_deg: float) -> None:
         cs = m2d.modeler.create_coordinate_system(
             origin=[0, 0, 0],
             name=name,
@@ -116,7 +128,7 @@ class RotorBase(ABC):
         )
         self.magnet_cs_ids.append(cs)
 
-    def assign_magnet_cs(self, m2d: Maxwell2d, magnet_name: str, angle_deg: float) -> None:
+    def assign_cs(self, m2d: Maxwell2d, magnet_name: str, angle_deg: float) -> None:
         cs_name = f"CS_{magnet_name}"
-        self._create_magnet_cs(m2d, cs_name, angle_deg)
+        self._create_cs(m2d, cs_name, angle_deg)
         m2d.modeler[magnet_name].part_coordinate_system = cs_name

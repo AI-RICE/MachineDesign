@@ -46,6 +46,8 @@ class GeometryBase(ABC):
         # core loss
         m2d.set_core_losses("Stator", core_loss_on_field=False)
 
+        m2d.modeler.fit_all()
+
     def _assign_rotor_motion(self, m2d: Maxwell2d) -> None:
         m2d.assign_rotate_motion(
             assignment="Band",
@@ -102,36 +104,26 @@ class GeometryBase(ABC):
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
-        # Outer region
-        region_id = modeler.create_circle(
+        self.region_id = modeler.create_circle(
             origin=[0, 0, 0],
             radius="StatorDiaYoke/2",
             # num_sides="SegAngle",
             is_covered=True,
             name="Region",
         )
-        # Band
-        band_id = modeler.create_circle(
+        self.band_id = modeler.create_circle(
             origin=[0, 0, 0],
             radius="(StatorDiaGap + RotorDiaGap)/4",
             # num_sides="mapping_angle",
             is_covered=True,
             name="Band",
         )
-        # Shaft
-        shaft_id = modeler.create_circle(
+        self.shaft_id = modeler.create_circle(
             origin=[0, 0, 0],
             radius="RotorDiaYoke/2",
             is_covered=True,
             name="Shaft",
         )
-
-        # Fit all view
-        modeler.fit_all()
-
-        self.shaft_id = shaft_id
-        self.region_id = region_id
-        self.band_id = band_id
 
     def _split_for_symmetry(self, m2d: Maxwell2d, object_list) -> None:
         modeler = m2d.modeler

@@ -6,7 +6,20 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
 from machine_design.designs.computation import ComputationBase
 from machine_design.designs.geometry import GeometryBase
+from machine_design.designs.rotor import RotorBase
 from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_phases_from_flux
+
+
+class Rotor(RotorBase):
+    def set_rot_points(self):
+        self.rot_points = [
+            ["DiaShaft/2*cos(360deg/SymmetryFactor)", "DiaShaft/2*sin(360deg/SymmetryFactor)", "0mm"],
+            ["DiaShaft/2*cos(360deg/(2*SymmetryFactor))", "DiaShaft/2*sin(360deg/(2*SymmetryFactor))", "0mm"],
+            ["DiaShaft/2", "0mm", "0mm"],
+            ["DiaStatorGap/2-Airgap", "0mm", "0mm"],
+            ["(DiaStatorGap/2-Airgap)*cos(360deg/(2*SymmetryFactor))", "(DiaStatorGap/2-Airgap)*sin(360deg/(2*SymmetryFactor))", "0mm"],
+            ["(DiaStatorGap/2-Airgap)*cos(360deg/SymmetryFactor)", "(DiaStatorGap/2-Airgap)*sin(360deg/SymmetryFactor)", "0mm"],
+        ]
 
 
 class Geometry(GeometryBase):
@@ -56,15 +69,8 @@ class Geometry(GeometryBase):
             "StatorSkewAngle": "0deg",
         }
 
-    def set_rot_points(self):
-        self.rot_points = [
-            ["DiaShaft/2*cos(360deg/SymmetryFactor)", "DiaShaft/2*sin(360deg/SymmetryFactor)", "0mm"],
-            ["DiaShaft/2*cos(360deg/(2*SymmetryFactor))", "DiaShaft/2*sin(360deg/(2*SymmetryFactor))", "0mm"],
-            ["DiaShaft/2", "0mm", "0mm"],
-            ["DiaStatorGap/2-Airgap", "0mm", "0mm"],
-            ["(DiaStatorGap/2-Airgap)*cos(360deg/(2*SymmetryFactor))", "(DiaStatorGap/2-Airgap)*sin(360deg/(2*SymmetryFactor))", "0mm"],
-            ["(DiaStatorGap/2-Airgap)*cos(360deg/SymmetryFactor)", "(DiaStatorGap/2-Airgap)*sin(360deg/SymmetryFactor)", "0mm"],
-        ]
+    def set_rotor(self):
+        self.rotor = Rotor(self)
 
     def set_derived_params(self):
         self.rotor_r_min = self.mm_to_str("geom_params", "DiaShaft") / 2

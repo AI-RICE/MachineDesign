@@ -26,7 +26,7 @@ class _DummyGeometry(GeometryBase):
     def set_mod_params(self):
         self.mod_params = self._mod_params
 
-    def set_rot_points(self):
+    def set_rotor(self):
         pass
 
     def set_derived_params(self):

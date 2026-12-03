@@ -5,21 +5,18 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 from machine_design.optimization.geometry import rotate
 from motors.synrm_3f_36s import Computation as Computation3f36s
 from motors.synrm_3f_36s import Geometry as Geometry3f36s
+from motors.synrm_3f_36s import Rotor as Rotor3f36s
 
-__all__ = ["Geometry", "Computation"]
+__all__ = ["Geometry", "Computation", "Rotor"]
 
 # for now only one template is used - PMCore
 
 
-class Geometry(Geometry3f36s):
-    def __init__(self) -> None:
-        super().__init__()
+class Rotor(Rotor3f36s):
+    def __init__(self, geometry: Geometry3f36s) -> None:
+        super().__init__(geometry)
         self.set_magnets()
         self.set_rotor_params()
-
-    def build_stator(self, m2d: Maxwell2d) -> None:
-        super().build_stator(m2d)
-        self._create_material(m2d, self.magnet, **self.magnet_props)
 
     def set_magnets(self):
         self.magnet = "NdFeb"
@@ -69,7 +66,7 @@ class Geometry(Geometry3f36s):
         magnet_ids = [m for m in magnet_ids if m.name not in slivers]
 
         x, y, _ = magnet_ids[0].faces[0].center
-        pole_pitch = 360 / (2 * self.PolePairs)
+        pole_pitch = 360 / (2 * self.geometry.PolePairs)
         delta = (pole_pitch / 2 - np.degrees(np.arctan2(y, x))) % pole_pitch
         names = [rotor_id.name] + [m.name for m in magnet_ids]
 
@@ -81,7 +78,7 @@ class Geometry(Geometry3f36s):
         modeler.set_working_coordinate_system("Global")
         modeler.split(assignment=names, plane="ZX", sides="PositiveOnly")
 
-        rotor_id.material_name = self.Fe
+        rotor_id.material_name = self.geometry.Fe
         self.rotor_id = rotor_id
         self.magnet_ids = [modeler[m.name] for m in magnet_ids if m.name in modeler.object_names]
 
@@ -90,7 +87,7 @@ class Geometry(Geometry3f36s):
             self.assign_magnet_cs(m2d, mag.name, float(np.degrees(np.arctan2(my, mx))))
             mag.material_name = self.magnet
             mag.solve_inside = True
-            self._set_appearance(mag, (255, 0, 0), 0.0)
+            self.geometry._set_appearance(mag, (255, 0, 0), 0.0)
 
         modeler.set_working_coordinate_system("Global")
         self.reassign_motion_setup(m2d)
@@ -104,14 +101,23 @@ class Geometry(Geometry3f36s):
 
     def read_magnet_rectangle(self) -> np.ndarray:
         pts = self.read_magnet_points()
-        x_local, y_local = rotate(pts[:, 0], pts[:, 1], 90 - 180 / (2 * self.PolePairs))
+        x_local, y_local = rotate(pts[:, 0], pts[:, 1], 90 - 180 / (2 * self.geometry.PolePairs))
         return np.array([np.min(y_local), np.ptp(y_local), np.ptp(x_local)])
 
     def reassign_motion_setup(self, m2d: Maxwell2d) -> None:
         motions = [b.name for b in m2d.boundaries if b.type == "Band"]
         if motions:
             m2d.omodelsetup.DeleteMotionSetup(motions)
-        self._assign_rotor_motion(m2d)
+        self.geometry._assign_rotor_motion(m2d)
+
+
+class Geometry(Geometry3f36s):
+    def set_rotor(self):
+        self.rotor = Rotor(self)
+
+    def build_stator(self, m2d: Maxwell2d) -> None:
+        super().build_stator(m2d)
+        self._create_material(m2d, self.rotor.magnet, **self.rotor.magnet_props)
 
 
 class Computation(Computation3f36s):

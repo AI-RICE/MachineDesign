@@ -1,0 +1,105 @@
+from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
+
+import numpy as np
+from ansys.aedt.core import Maxwell2d
+from ansys.aedt.core.modeler.modeler_2d import Modeler2D
+
+if TYPE_CHECKING:
+    from .geometry import GeometryBase
+
+
+class RotorBase(ABC):
+    def __init__(self, geometry: "GeometryBase") -> None:
+        self.geometry = geometry
+        self.magnet_ids = []
+        self.magnet_cs_ids = []
+        self.set_rot_points()
+
+    def set_rot_points(self): ...
+
+    def build_rotor(self, m2d: Maxwell2d) -> None:
+        modeler = m2d.modeler
+        assert isinstance(modeler, Modeler2D)
+
+        rotor_id = modeler.create_polyline(points=self.rot_points, segment_type=["Arc", "Line", "Arc"], cover_surface=True, name="Rotor")
+        self.rotor_id = rotor_id
+        rotor_id.material_name = self.geometry.Fe
+        self.magnet_ids = []
+        self.magnet_cs_ids = []
+
+    def add_rotor_barrier(self, m2d: Maxwell2d, barrier_points, segment_type=None) -> None:
+        modeler = m2d.modeler
+        assert isinstance(modeler, Modeler2D)
+
+        # Round it for Ansys
+        barrier_points = np.round(barrier_points, 6)
+
+        # Potentially add the z axis
+        if barrier_points.shape[1] == 2:
+            barrier_points = np.hstack((barrier_points, np.zeros((len(barrier_points), 1))))
+
+        # Convert them into a string format and interpolate
+        points_str = [[str(y) for y in x] for x in barrier_points]
+        barrier_id = modeler.create_polyline(points=points_str, segment_type=segment_type, cover_surface=True, name="Barrier")
+
+        # Remove the barrier
+        self.rotor_id.subtract(barrier_id)
+        modeler.delete(barrier_id)
+
+    def delete_rotor(self, m2d: Maxwell2d) -> None:
+        assert isinstance(m2d.modeler, Modeler2D)
+        m2d.modeler.delete(self.rotor_id)
+
+        if self.magnet_ids:
+            m2d.modeler.delete(self.magnet_ids)
+        self.magnet_ids = []
+
+        # Delete after the magnets, which reference them
+        for cs in self.magnet_cs_ids:
+            cs.delete()
+        self.magnet_cs_ids = []
+
+    def add_rotor_magnet(self, m2d: Maxwell2d, magnet_points, segment_type=None) -> None:
+        modeler = m2d.modeler
+        assert isinstance(modeler, Modeler2D)
+
+        if isinstance(magnet_points, (list, tuple)):
+            magnet_points = np.concatenate([np.asarray(m) for m in magnet_points], axis=0)
+
+        magnet_points = np.round(np.asarray(magnet_points), 6)
+
+        center = magnet_points[:, :2].mean(axis=0)
+        if np.linalg.norm(center) < 1e-10:
+            return
+        cs_angle_deg = np.degrees(np.arctan2(center[1], center[0]))
+
+        if magnet_points.shape[1] == 2:
+            magnet_points = np.hstack((magnet_points, np.zeros((len(magnet_points), 1))))
+
+        points_str = [[str(y) for y in x] for x in magnet_points]
+        mag_id = modeler.create_polyline(points=points_str, segment_type=segment_type, close_surface=True, cover_surface=True, name="Magnet")
+        self.magnet_ids.append(mag_id)
+
+        self.assign_magnet_cs(m2d, mag_id, cs_angle_deg)
+        mag_id.material_name = self.magnet
+        mag_id.solve_inside = True
+        mag_id.color = (255, 0, 0)
+        mag_id.transparency = 0.0
+
+        modeler.set_working_coordinate_system("Global")
+
+    def _create_magnet_cs(self, m2d: Maxwell2d, name: str, angle_deg: float) -> None:
+        cs = m2d.modeler.create_coordinate_system(
+            origin=[0, 0, 0],
+            name=name,
+            mode="axis",
+            x_pointing=[float(np.cos(np.radians(angle_deg))), float(np.sin(np.radians(angle_deg))), 0],
+            y_pointing=[float(-np.sin(np.radians(angle_deg))), float(np.cos(np.radians(angle_deg))), 0],
+        )
+        self.magnet_cs_ids.append(cs)
+
+    def assign_magnet_cs(self, m2d: Maxwell2d, magnet_name: str, angle_deg: float) -> None:
+        cs_name = f"CS_{magnet_name}"
+        self._create_magnet_cs(m2d, cs_name, angle_deg)
+        m2d.modeler[magnet_name].part_coordinate_system = cs_name

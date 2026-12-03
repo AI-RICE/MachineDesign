@@ -86,8 +86,8 @@ def test_oper_params(computation):
 
 
 def test_rot_points(geometry):
-    assert len(geometry.rot_points) == 6
-    assert all(len(point) == 3 for point in geometry.rot_points)
+    assert len(geometry.rotor.rot_points) == 6
+    assert all(len(point) == 3 for point in geometry.rotor.rot_points)
 
 
 def test_derived_params(geometry):

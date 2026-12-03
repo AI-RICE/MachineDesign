@@ -16,19 +16,14 @@ class GeometryBase(ABC):
 
     def __init__(self) -> None:
         self.set_iron()
-        self.set_geom_params()
         self.set_stator()
         self.set_winding()
-        self.set_mod_params()
         self.set_rotor()
-        self.set_derived_params()
-        check_no_reserved_variable_names(self.geom_params, self.winding.wind_params, self.stator.slot_params, self.mod_params)
+        self.set_mod_params()
+        check_no_reserved_variable_names(self.stator.slot_params, self.winding.wind_params, self.rotor.rotor_params, self.mod_params)
 
     @abstractmethod
     def set_iron(self): ...
-
-    @abstractmethod
-    def set_geom_params(self): ...
 
     @abstractmethod
     def set_stator(self): ...
@@ -43,16 +38,7 @@ class GeometryBase(ABC):
     def set_rotor(self): ...
 
     @abstractmethod
-    def set_derived_params(self): ...
-
-    @abstractmethod
     def build_stator(self, m2d: Maxwell2d) -> None: ...
-
-    def mm_to_str(self, var, field) -> float:
-        val = getattr(self, var)[field]
-        if not val.endswith("mm"):
-            raise Exception("val must end with mm")
-        return float(val[:-2])
 
     def _set_appearance(self, obj, color, transparency: float) -> None:
         obj.color = color
@@ -71,11 +57,11 @@ class GeometryBase(ABC):
         assert isinstance(modeler, Modeler2D)
 
         modeler.model_units = "mm"
-        for k, v in self.geom_params.items():
+        for k, v in self.stator.slot_params.items():
             m2d[k] = v
         for k, v in self.winding.wind_params.items():
             m2d[k] = v
-        for k, v in self.stator.slot_params.items():
+        for k, v in self.rotor.rotor_params.items():
             m2d[k] = v
         for k, v in self.mod_params.items():
             m2d[k] = v

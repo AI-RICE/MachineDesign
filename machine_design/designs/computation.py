@@ -43,9 +43,9 @@ class ComputationBase(ABC):
 
     def set_initpos(self) -> None:
         g = self.geometry
-        Q = int(g.geom_params["SlotNumber"])
-        layout = compute_winding_layout(g.winding.n_phases, Q, g.PolePairs, coil_pitch=int(g.winding.wind_params["CoilPitch"]), layers=int(g.winding.wind_params["Layers"]))
-        self.InitPos = (layout.phase_a_axis - 180) / g.PolePairs
+        Q = int(g.stator.slot_params["SlotNumber"])
+        layout = compute_winding_layout(g.winding.n_phases, Q, g.rotor.PolePairs, coil_pitch=int(g.winding.wind_params["CoilPitch"]), layers=int(g.winding.wind_params["Layers"]))
+        self.InitPos = (layout.phase_a_axis - 180) / g.rotor.PolePairs
         self.oper_params["InitPos"] = f"{self.InitPos}deg"
 
     def set_solution_expressions(self):
@@ -71,10 +71,10 @@ class ComputationBase(ABC):
 
     def assign_phase_windings(self, m2d: Maxwell2d, phase_currents: list) -> None:
         g = self.geometry
-        Q = int(g.geom_params["SlotNumber"])
-        n = Q // (2 * g.PolePairs)
+        Q = int(g.stator.slot_params["SlotNumber"])
+        n = Q // (2 * g.rotor.PolePairs)
         layers = int(g.winding.wind_params["Layers"])
-        layout = compute_winding_layout(g.winding.n_phases, Q, g.PolePairs, coil_pitch=int(g.winding.wind_params["CoilPitch"]), layers=layers)
+        layout = compute_winding_layout(g.winding.n_phases, Q, g.rotor.PolePairs, coil_pitch=int(g.winding.wind_params["CoilPitch"]), layers=layers)
         layer_coils = [[f"Coil{i_layer}" if k == 0 else f"Coil{i_layer}_{k}" for k in range(n)] for i_layer in range(layers)]
         coil_objects = layer_coils[0]
         coil_objects_back = layer_coils[1] if layers == 2 else None

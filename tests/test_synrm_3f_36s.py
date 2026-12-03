@@ -3,6 +3,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from machine_design.designs.units import mm_to_float
 from machine_design.generic.transforms import to_dq
 from motors.synrm_3f_36s import Computation, Geometry
 
@@ -25,20 +26,22 @@ def test_iron(geometry):
     assert geometry.Fe == "Cogent Power - M350-50A, B-H at 50Hz"
 
 
-def test_geom_params(geometry):
-    assert geometry.geom_params == {
-        "DiaStatorGap": "79mm",
-        "DiaStatorYoke": "125mm",
-        "Airgap": "0.225mm",
-        "SlotNumber": "36",
-        "SlotType": "3",
+def test_rotor_params(geometry):
+    assert geometry.rotor.PolePairs == 2
+    assert geometry.rotor.rotor_params == {
         "DiaShaft": "25mm",
-        "StackLength": "85mm",
+        "Airgap": "0.225mm",
+        "Poles": "2*2",
     }
 
 
 def test_slot_params(geometry):
     assert geometry.stator.slot_params == {
+        "DiaStatorGap": "79mm",
+        "DiaStatorYoke": "125mm",
+        "SlotNumber": "36",
+        "SlotType": "3",
+        "StatorSkewAngle": "0deg",
         "Hs0": "0.95mm",
         "Hs1": "0.31mm",
         "Hs2": "8.24mm",
@@ -62,12 +65,10 @@ def test_wind_params(geometry):
 
 
 def test_mod_params(geometry):
-    assert geometry.PolePairs == 2
     assert geometry.mod_params == {
-        "Poles": "2*2",
+        "StackLength": "85mm",
         "ModelLength": "85mm",
         "SymmetryFactor": "Poles",
-        "StatorSkewAngle": "0deg",
     }
 
 
@@ -91,8 +92,8 @@ def test_rot_points(geometry):
 
 
 def test_derived_params(geometry):
-    assert geometry.rotor_r_min == pytest.approx(12.5)
-    assert geometry.rotor_r_max == pytest.approx(39.5 - 0.225)
+    assert geometry.rotor.rotor_r_min == pytest.approx(12.5)
+    assert geometry.rotor.rotor_r_max == pytest.approx(39.5 - 0.225)
 
 
 def test_solution_expressions_is_a_list_ending_in_torque(computation):
@@ -137,13 +138,13 @@ def test_post_params_plot_names_unique(computation):
     assert len(plot_names) == len(set(plot_names))
 
 
-def test_mm_to_str(geometry):
-    assert geometry.mm_to_str("geom_params", "DiaShaft") == pytest.approx(25.0)
+def test_mm_to_float(geometry):
+    assert mm_to_float(geometry.rotor.rotor_params["DiaShaft"]) == pytest.approx(25.0)
 
 
-def test_mm_to_str_raises_without_mm_suffix(geometry):
+def test_mm_to_float_raises_without_mm_suffix(geometry):
     with pytest.raises(Exception):
-        geometry.mm_to_str("geom_params", "SlotNumber")
+        mm_to_float(geometry.stator.slot_params["SlotNumber"])
 
 
 def test_extract_results_converts_units(computation):
@@ -158,7 +159,7 @@ def test_extract_results_converts_units(computation):
     solutions = SimpleNamespace(data_real=data_real, primary_sweep_values=[0.0, 1.0])
     out = computation.extract_results(solutions)
 
-    theta_el = (np.full(2, 7.0) - np.deg2rad(computation.InitPos)) * computation.geometry.PolePairs
+    theta_el = (np.full(2, 7.0) - np.deg2rad(computation.InitPos)) * computation.geometry.rotor.PolePairs
     current_phases = np.stack([np.full(2, i + 1.0) for i in range(3)], axis=-1)
     expected_I_d, _ = to_dq(current_phases, theta_el, harmonic=1)
 

@@ -16,14 +16,14 @@ class Rotor(Rotor3f36s):
     def __init__(self, geometry: Geometry3f36s) -> None:
         super().__init__(geometry)
         self.set_magnets()
-        self.set_rotor_params()
+        self.set_template_params()
 
     def set_magnets(self):
         self.magnet = "NdFeb"
         self.magnet_props = dict(permeability=1.05, conductivity=0, density=7500, coercivity=900000, coercivity_dir=(1.0, 0.0, 0.0))
 
-    def set_rotor_params(self):
-        self.rotor_params = {
+    def set_template_params(self):
+        self.template_params = {
             "PoleType": "5",
             "Embrace": "0.8",
             "ThickMag": "4mm",
@@ -39,7 +39,7 @@ class Rotor(Rotor3f36s):
             ["DiaYoke", "DiaShaft"],
             ["Length", "0mm"],
             ["Poles", "Poles"],
-            *[[name, f"Rotor{name}"] for name in self.rotor_params],
+            *[[name, f"Rotor{name}"] for name in self.template_params],
             ["LenRegion", "0mm"],
             ["InfoCore", info_core],
         ]
@@ -48,7 +48,7 @@ class Rotor(Rotor3f36s):
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
-        for k, v in self.rotor_params.items():
+        for k, v in self.template_params.items():
             m2d[f"Rotor{k}"] = v
 
         rotor_id = modeler.create_udp(dll="RMxprt/PMCore.dll", parameters=self._udp_par_list_rotor("0"), library="syslib", name="Rotor")
@@ -66,7 +66,7 @@ class Rotor(Rotor3f36s):
         magnet_ids = [m for m in magnet_ids if m.name not in slivers]
 
         x, y, _ = magnet_ids[0].faces[0].center
-        pole_pitch = 360 / (2 * self.geometry.PolePairs)
+        pole_pitch = 360 / (2 * self.PolePairs)
         delta = (pole_pitch / 2 - np.degrees(np.arctan2(y, x))) % pole_pitch
         names = [rotor_id.name] + [m.name for m in magnet_ids]
 
@@ -101,7 +101,7 @@ class Rotor(Rotor3f36s):
 
     def read_magnet_rectangle(self) -> np.ndarray:
         pts = self.read_magnet_points()
-        x_local, y_local = rotate(pts[:, 0], pts[:, 1], 90 - 180 / (2 * self.geometry.PolePairs))
+        x_local, y_local = rotate(pts[:, 0], pts[:, 1], 90 - 180 / (2 * self.PolePairs))
         return np.array([np.min(y_local), np.ptp(y_local), np.ptp(x_local)])
 
     def reassign_motion_setup(self, m2d: Maxwell2d) -> None:

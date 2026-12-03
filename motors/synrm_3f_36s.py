@@ -13,6 +13,14 @@ from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_
 
 
 class Rotor(RotorBase):
+    def set_rotor_params(self):
+        self.PolePairs = 2
+        self.rotor_params = {
+            "DiaShaft": "25mm",
+            "Airgap": "0.225mm",
+            "Poles": f"2*{self.PolePairs}",
+        }
+
     def set_rot_points(self):
         self.rot_points = [
             ["DiaShaft/2*cos(360deg/SymmetryFactor)", "DiaShaft/2*sin(360deg/SymmetryFactor)", "0mm"],
@@ -27,6 +35,11 @@ class Rotor(RotorBase):
 class Stator(StatorBase):
     def set_slot_params(self):
         self.slot_params = {
+            "DiaStatorGap": "79mm",
+            "DiaStatorYoke": "125mm",
+            "SlotNumber": "36",
+            "SlotType": "3",
+            "StatorSkewAngle": "0deg",
             "Hs0": "0.95mm",
             "Hs1": "0.31mm",
             "Hs2": "8.24mm",
@@ -112,17 +125,6 @@ class Geometry(GeometryBase):
     def set_iron(self):
         self.Fe = "Cogent Power - M350-50A, B-H at 50Hz"
 
-    def set_geom_params(self):
-        self.geom_params = {
-            "DiaStatorGap": "79mm",
-            "DiaStatorYoke": "125mm",
-            "Airgap": "0.225mm",
-            "SlotNumber": "36",
-            "SlotType": "3",
-            "DiaShaft": "25mm",
-            "StackLength": "85mm",
-        }
-
     def set_stator(self):
         self.stator = Stator(self)
 
@@ -130,20 +132,14 @@ class Geometry(GeometryBase):
         self.winding = Winding(self)
 
     def set_mod_params(self):
-        self.PolePairs = 2
         self.mod_params = {
-            "Poles": f"2*{self.PolePairs}",
+            "StackLength": "85mm",
             "ModelLength": "85mm",
             "SymmetryFactor": "Poles",
-            "StatorSkewAngle": "0deg",
         }
 
     def set_rotor(self):
         self.rotor = Rotor(self)
-
-    def set_derived_params(self):
-        self.rotor_r_min = self.mm_to_str("geom_params", "DiaShaft") / 2
-        self.rotor_r_max = self.mm_to_str("geom_params", "DiaStatorGap") / 2 - self.mm_to_str("geom_params", "Airgap")
 
     def build_stator(self, m2d: Maxwell2d) -> None:
         self._push_stator_variables(m2d)
@@ -195,7 +191,7 @@ class Geometry(GeometryBase):
 class Computation(ComputationBase):
     def set_oper_params(self):
         f = self.f  # [Hz]
-        RotSpeed = 60 * f / self.geometry.PolePairs  # [rpm]
+        RotSpeed = 60 * f / self.geometry.rotor.PolePairs  # [rpm]
         w = 2 * np.pi * f
         self.Rstat = 11.4
         self.Lew = 0.0
@@ -233,7 +229,7 @@ class Computation(ComputationBase):
         position = self.extract_expression(solutions, "Moving1.Position")
         torque = self.extract_expression(solutions, "Moving1.Torque")
 
-        theta_el = (position - np.deg2rad(self.InitPos)) * self.geometry.PolePairs
+        theta_el = (position - np.deg2rad(self.InitPos)) * self.geometry.rotor.PolePairs
 
         flux_phases, _, current_phases, L_raw = self.extract_phase_results(solutions)
 

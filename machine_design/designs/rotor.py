@@ -5,6 +5,8 @@ import numpy as np
 from ansys.aedt.core import Maxwell2d
 from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
+from .units import mm_to_float
+
 if TYPE_CHECKING:
     from .geometry import GeometryBase
 
@@ -14,9 +16,23 @@ class RotorBase(ABC):
         self.geometry = geometry
         self.magnet_ids = []
         self.magnet_cs_ids = []
+        self.set_rotor_params()
         self.set_rot_points()
 
+    @abstractmethod
+    def set_rotor_params(self): ...
+
     def set_rot_points(self): ...
+
+    @property
+    def rotor_r_min(self) -> float:
+        return mm_to_float(self.rotor_params["DiaShaft"]) / 2
+
+    @property
+    def rotor_r_max(self) -> float:
+        dia_stator_gap = mm_to_float(self.geometry.stator.slot_params["DiaStatorGap"])
+        airgap = mm_to_float(self.rotor_params["Airgap"])
+        return dia_stator_gap / 2 - airgap
 
     def build_rotor(self, m2d: Maxwell2d) -> None:
         modeler = m2d.modeler

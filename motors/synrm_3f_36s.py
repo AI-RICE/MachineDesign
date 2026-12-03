@@ -8,7 +8,7 @@ from machine_design.designs.geometry import GeometryBase
 from machine_design.designs.rotor import RotorBase
 from machine_design.designs.templates import SlotCoreStator
 from machine_design.designs.winding import RectangleWinding
-from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_phases_from_flux
+from machine_design.generic.transforms import inductance_rows_to_dq, to_dq, voltage_from_flux, voltage_phases_from_flux
 
 
 class Rotor(RotorBase):
@@ -81,23 +81,16 @@ class Geometry(GeometryBase):
 
 class Computation(ComputationBase):
     def set_oper_params(self):
-        f = self.f  # [Hz]
-        RotSpeed = 60 * f / self.geometry.rotor.PolePairs  # [rpm]
-        w = 2 * np.pi * f
         self.Rstat = 11.4
         self.Lew = 0.0
-        self.w = w
         self.oper_params = {
             "Id": "0.0A",
             "Iq": "0.0A",
             "epsI": "atan2(Iq,Id)",  # current angle
             "Im": "sqrt(Id^2+Iq^2)",
-            "w": f"{w}Hz",
-            "RotSpeed": f"{RotSpeed}rpm",
             "Nper": "1/6",  # number of included periods
-            "PointPer": "101",  # number of time points per period
         }
-        self.set_initpos()
+        self.set_common_oper_params()
 
     def assign_stator_coils(self, m2d: Maxwell2d) -> None:
         # Excitations
@@ -132,14 +125,9 @@ class Computation(ComputationBase):
 
         V_phases = voltage_phases_from_flux(flux_phases, current_phases, theta_el, self.Rstat, self.w, self.Lew)
 
-        L_d_row = np.zeros((len(position), self.geometry.winding.n_phases))
-        L_q_row = np.zeros((len(position), self.geometry.winding.n_phases))
-        for i, L_row in enumerate(L_raw):
-            L_d_row[:, i], L_q_row[:, i] = (v * m for v, m in zip(to_dq(L_row, theta_el, harmonic=1), (self.geometry.winding.n_phases / 2, -self.geometry.winding.n_phases / 2)))
-
+        L_d_row, L_q_row = inductance_rows_to_dq(L_raw, theta_el, harmonic=1, n_phases=self.geometry.winding.n_phases)
         L_d, _ = to_dq(L_d_row, theta_el, harmonic=1)
-        _, L_q_raw = to_dq(L_q_row, theta_el, harmonic=1)
-        L_q = -L_q_raw
+        _, L_q = to_dq(L_q_row, theta_el, harmonic=1)
 
         Irms = np.sqrt(I_d**2 + I_q**2) / np.sqrt(2)
 

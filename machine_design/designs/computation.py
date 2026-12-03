@@ -41,6 +41,14 @@ class ComputationBase(ABC):
     def extract_expression(solutions, expr: str) -> np.ndarray:
         return np.asarray(solutions.data_real(expr, convert_to_SI=True))
 
+    def set_common_oper_params(self) -> None:
+        self.w = 2 * np.pi * self.f
+        RotSpeed = 60 * self.f / self.geometry.rotor.PolePairs  # [rpm]
+        self.oper_params["w"] = f"{self.w}Hz"
+        self.oper_params["RotSpeed"] = f"{RotSpeed}rpm"
+        self.oper_params["PointPer"] = "101"  # number of time points per period
+        self.set_initpos()
+
     def set_initpos(self) -> None:
         g = self.geometry
         Q = int(g.stator.stator_params["StatorSlots"])

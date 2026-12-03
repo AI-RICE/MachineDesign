@@ -8,7 +8,7 @@ import numpy as np
 from ansys.aedt.core import Maxwell2d
 
 from machine_design.designs.computation import ComputationBase
-from machine_design.generic.transforms import electrical_angle, to_dq, voltage_from_flux, voltage_phases_from_flux
+from machine_design.generic.transforms import electrical_angle, inductance_rows_to_dq, to_dq, voltage_from_flux, voltage_phases_from_flux
 
 from .synrm_3f_36s import Geometry as BaseGeometry
 from .synrm_3f_36s import Stator as BaseStator
@@ -40,13 +40,9 @@ class Geometry(BaseGeometry):
 
 class Computation(ComputationBase):
     def set_oper_params(self):
-        f = self.f  # [Hz]
-        RotSpeed = 60 * f / self.geometry.rotor.PolePairs  # [rpm]
-        w = 2 * np.pi * f
         self.RotSign = 1
         self.Rstat = 19.0
         self.Lew = 0.0
-        self.w = w
         self.oper_params = {
             "Id1": "0.0A",
             "Iq1": "0.0A",
@@ -56,12 +52,9 @@ class Computation(ComputationBase):
             "epsI3": "atan2(Iq3,Id3)",  # current angle, 1st harmonic
             "Im1": "sqrt(Id1^2+Iq1^2)",
             "Im3": "sqrt(Id3^2+Iq3^2)",
-            "w": f"{w}Hz",
-            "RotSpeed": f"{RotSpeed}rpm",
             "Nper": "1/10",  # number of included periods
-            "PointPer": "101",  # number of time points per period
         }
-        self.set_initpos()
+        self.set_common_oper_params()
 
     def assign_stator_coils(self, m2d: Maxwell2d) -> None:
         # Excitations
@@ -101,13 +94,8 @@ class Computation(ComputationBase):
 
         V_phases = voltage_phases_from_flux(flux_phases, current_phases, theta_el, self.Rstat, self.w, self.Lew)
 
-        L_d1_row = np.zeros((len(position), self.geometry.winding.n_phases))
-        L_q1_row = np.zeros((len(position), self.geometry.winding.n_phases))
-        L_d3_row = np.zeros((len(position), self.geometry.winding.n_phases))
-        L_q3_row = np.zeros((len(position), self.geometry.winding.n_phases))
-        for i, L_row in enumerate(L_raw):
-            L_d1_row[:, i], L_q1_row[:, i] = (v * self.geometry.winding.n_phases / 2 for v in to_dq(L_row, theta_el, harmonic=1))
-            L_d3_row[:, i], L_q3_row[:, i] = (v * self.geometry.winding.n_phases / 2 for v in to_dq(L_row, theta_el, harmonic=3))
+        L_d1_row, L_q1_row = inductance_rows_to_dq(L_raw, theta_el, harmonic=1, n_phases=self.geometry.winding.n_phases)
+        L_d3_row, L_q3_row = inductance_rows_to_dq(L_raw, theta_el, harmonic=3, n_phases=self.geometry.winding.n_phases)
 
         Ld1, Ld1q1 = to_dq(L_d1_row, theta_el, harmonic=1)
         Lq1d1, Lq1 = to_dq(L_q1_row, theta_el, harmonic=1)

@@ -81,22 +81,16 @@ class Geometry(GeometryBase):
 
     def build_stator(self, m2d: Maxwell2d) -> None:
         self._push_variables(m2d)
-        shaft_id, region_id, band_id = self._build_vacuum_regions(m2d)
+        self._build_vacuum_regions(m2d)
         self._assign_rotor_motion(m2d)
-        stator_id = self.stator.build_stator_core(m2d)
-        id_coils = self.winding.build_stator_coils(m2d)
-        self._split_for_symmetry(m2d, [stator_id, shaft_id, region_id, band_id])
+        self.stator.build_stator_core(m2d)
+        self.winding.build_stator_coils(m2d)
+        self._split_for_symmetry(m2d, [self.stator.stator_id, self.shaft_id, self.region_id, self.band_id])
         self._assign_boundary_conditions(m2d)
-        self._assign_stator_mesh(m2d, stator_id, id_coils)
+        self._assign_stator_mesh(m2d)
 
         # core loss
         m2d.set_core_losses("Stator", core_loss_on_field=False)
-
-        self.stator.stator_id = stator_id
-        self.shaft_id = shaft_id
-        self.region_id = region_id
-        self.band_id = band_id
-        self.winding.id_coils = id_coils
 
     def _assign_rotor_motion(self, m2d: Maxwell2d) -> None:
         m2d.assign_rotate_motion(
@@ -109,16 +103,16 @@ class Geometry(GeometryBase):
             has_rotation_limits=False,
         )
 
-    def _assign_stator_mesh(self, m2d: Maxwell2d, stator_id, id_coils) -> None:
+    def _assign_stator_mesh(self, m2d: Maxwell2d) -> None:
         m2d.mesh.assign_length_mesh(
-            assignment=id_coils,
+            assignment=self.winding.id_coils,
             inside_selection=True,
             maximum_length=3,
             maximum_elements=None,
             name="coils",
         )
         m2d.mesh.assign_length_mesh(
-            assignment=stator_id,
+            assignment=self.stator.stator_id,
             inside_selection=True,
             maximum_length=3,
             maximum_elements=None,

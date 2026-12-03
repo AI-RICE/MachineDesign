@@ -19,7 +19,7 @@ class WindingBase(ABC):
     def set_winds_params(self): ...
 
     @abstractmethod
-    def build_stator_coils(self, m2d: Maxwell2d): ...
+    def build_stator_coils(self, m2d: Maxwell2d) -> None: ...
 
 
 class RectangleWinding(WindingBase):
@@ -29,7 +29,7 @@ class RectangleWinding(WindingBase):
         super().__init__()
         check_required_params(self.wind_params, RectangleWindingParams.__required_keys__, self)
 
-    def build_stator_coils(self, m2d: Maxwell2d):
+    def build_stator_coils(self, m2d: Maxwell2d) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
@@ -46,4 +46,4 @@ class RectangleWinding(WindingBase):
             coil_id.duplicate_around_axis(axis="Z", angle="360deg/StatorSlots", clones="StatorSlots/RotorPoles", create_new_objects=True)
             id_coils += modeler.get_objects_w_string(string_name=f"Coil{i_layer}", case_sensitive=True)
 
-        return id_coils
+        self.id_coils = id_coils

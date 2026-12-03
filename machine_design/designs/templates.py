@@ -18,11 +18,10 @@ class SlotCoreStator(StatorBase):
     def set_udp_par_list_stator(self) -> None:
         self.udp_par_list_stator = template_parameters(SLOT_CORE_PARAMS, "Stator", SLOT_CORE_FIXED)
 
-    def build_stator_core(self, m2d: Maxwell2d):
+    def build_stator_core(self, m2d: Maxwell2d) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
         stator_id = modeler.create_udp(dll="RMxprt/SlotCore.dll", parameters=self.udp_par_list_stator, library="syslib", name="Stator")
         stator_id.material_name = self.iron
-
-        return stator_id
+        self.stator_id = stator_id

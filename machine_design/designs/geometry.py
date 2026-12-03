@@ -61,7 +61,7 @@ class GeometryBase(ABC):
             for k, v in params.items():
                 m2d[k] = v
 
-    def _build_vacuum_regions(self, m2d: Maxwell2d):
+    def _build_vacuum_regions(self, m2d: Maxwell2d) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
@@ -92,7 +92,9 @@ class GeometryBase(ABC):
         # Fit all view
         modeler.fit_all()
 
-        return shaft_id, region_id, band_id
+        self.shaft_id = shaft_id
+        self.region_id = region_id
+        self.band_id = band_id
 
     def _split_for_symmetry(self, m2d: Maxwell2d, object_list) -> None:
         modeler = m2d.modeler

@@ -2,15 +2,12 @@
 
 from .synrm_3f_36s import Computation
 from .synrm_3f_36s import Geometry as BaseGeometry
+from .synrm_3f_36s import Stator as BaseStator
 
-__all__ = ["Computation", "Geometry"]
+__all__ = ["Computation", "Geometry", "Stator"]
 
 
-class Geometry(BaseGeometry):
-    def set_geom_params(self):
-        super().set_geom_params()
-        self.geom_params["SlotNumber"] = "60"
-
+class Stator(BaseStator):
     def set_slot_params(self):
         super().set_slot_params()
         self.slot_params["Bs0"] = "1.5mm"
@@ -18,6 +15,15 @@ class Geometry(BaseGeometry):
         self.slot_params["Bs2"] = "2.85mm"
         self.slot_params["Rs"] = "1.0mm"
         self.slot_params["SetAngle"] = "6deg"
+
+
+class Geometry(BaseGeometry):
+    def set_stator(self):
+        self.stator = Stator(self)
+
+    def set_geom_params(self):
+        super().set_geom_params()
+        self.geom_params["SlotNumber"] = "60"
 
     def set_winds_params(self):
         super().set_winds_params()

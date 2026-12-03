@@ -38,7 +38,7 @@ def test_geom_params(geometry):
 
 
 def test_slot_params(geometry):
-    assert geometry.slot_params == {
+    assert geometry.stator.slot_params == {
         "Hs0": "0.95mm",
         "Hs1": "0.31mm",
         "Hs2": "8.24mm",
@@ -104,7 +104,7 @@ def test_solution_expressions_is_a_list_ending_in_torque(computation):
 
 
 def test_udp_par_list_stator(geometry):
-    keys = [item[0] for item in geometry.udp_par_list_stator]
+    keys = [item[0] for item in geometry.stator.udp_par_list_stator]
     assert keys == [
         "DiaGap",
         "DiaYoke",

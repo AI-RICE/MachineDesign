@@ -1,6 +1,18 @@
 import pytest
 
 from machine_design.designs.geometry import GeometryBase
+from machine_design.designs.stator import StatorBase
+
+
+class _DummyStator(StatorBase):
+    def set_slot_params(self):
+        self.slot_params = self.geometry._slot_params
+
+    def set_udp_par_list_stator(self):
+        pass
+
+    def build_stator_core(self, m2d):
+        pass
 
 
 class _DummyGeometry(GeometryBase):
@@ -17,8 +29,8 @@ class _DummyGeometry(GeometryBase):
     def set_geom_params(self):
         self.geom_params = self._geom_params
 
-    def set_slot_params(self):
-        self.slot_params = self._slot_params
+    def set_stator(self):
+        self.stator = _DummyStator(self)
 
     def set_winds_params(self):
         self.wind_params = self._wind_params
@@ -30,9 +42,6 @@ class _DummyGeometry(GeometryBase):
         pass
 
     def set_derived_params(self):
-        pass
-
-    def set_udp_par_list_stator(self):
         pass
 
     def build_stator(self, m2d):

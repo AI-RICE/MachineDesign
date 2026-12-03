@@ -30,11 +30,11 @@ def test_geom_params_overrides_slot_number_only(base_geometry, geometry2):
 
 
 def test_slot_params_overrides_bs1_bs2_setangle_only(base_geometry, geometry2):
-    expected = dict(base_geometry.slot_params)
+    expected = dict(base_geometry.stator.slot_params)
     expected["Bs1"] = "3.0mm"
     expected["Bs2"] = "4.3mm"
     expected["SetAngle"] = "9deg"
-    assert geometry2.slot_params == expected
+    assert geometry2.stator.slot_params == expected
 
 
 def test_wind_params_overrides_nc_only(base_geometry, geometry2):

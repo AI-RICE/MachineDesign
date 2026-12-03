@@ -7,6 +7,7 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 from machine_design.designs.computation import ComputationBase
 from machine_design.designs.geometry import GeometryBase
 from machine_design.designs.rotor import RotorBase
+from machine_design.designs.stator import StatorBase
 from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_phases_from_flux
 
 
@@ -20,6 +21,58 @@ class Rotor(RotorBase):
             ["(DiaStatorGap/2-Airgap)*cos(360deg/(2*SymmetryFactor))", "(DiaStatorGap/2-Airgap)*sin(360deg/(2*SymmetryFactor))", "0mm"],
             ["(DiaStatorGap/2-Airgap)*cos(360deg/SymmetryFactor)", "(DiaStatorGap/2-Airgap)*sin(360deg/SymmetryFactor)", "0mm"],
         ]
+
+
+class Stator(StatorBase):
+    def set_slot_params(self):
+        self.slot_params = {
+            "Hs0": "0.95mm",
+            "Hs1": "0.31mm",
+            "Hs2": "8.24mm",
+            "Bs0": "2.2mm",
+            "Bs1": "3.37mm",
+            "Bs2": "4.8mm",
+            "Rs": "1.5mm",
+            "SetAngle": "10deg",
+        }
+
+    def set_udp_par_list_stator(self):
+        self.udp_par_list_stator = [
+            ["DiaGap", "DiaStatorGap"],
+            ["DiaYoke", "DiaStatorYoke"],
+            ["Length", "0mm"],
+            ["Skew", "0deg"],
+            ["Slots", "SlotNumber"],
+            ["SlotType", "SlotType"],
+            ["Hs0", "Hs0"],
+            ["Hs01", "0mm"],
+            ["Hs1", "Hs1"],
+            ["Hs2", "Hs2"],
+            ["Bs0", "Bs0"],
+            ["Bs1", "Bs1"],
+            ["Bs2", "Bs2"],
+            ["Rs", "Rs"],
+            ["FilletType", "0"],
+            ["HalfSlot", "0"],
+            ["SegAngle", "0deg"],
+            ["LenRegion", "0mm"],
+            ["InfoCore", "0"],
+        ]
+
+    def build_stator_core(self, m2d: Maxwell2d):
+        modeler = m2d.modeler
+        assert isinstance(modeler, Modeler2D)
+
+        stator_id = modeler.create_udp(
+            dll="RMxprt/SlotCore.dll",
+            parameters=self.udp_par_list_stator,
+            library="syslib",
+            name="Stator",
+            # SolveInside="True",
+        )
+        stator_id.material_name = self.geometry.Fe
+
+        return stator_id
 
 
 class Geometry(GeometryBase):
@@ -37,17 +90,8 @@ class Geometry(GeometryBase):
             "StackLength": "85mm",
         }
 
-    def set_slot_params(self):
-        self.slot_params = {
-            "Hs0": "0.95mm",
-            "Hs1": "0.31mm",
-            "Hs2": "8.24mm",
-            "Bs0": "2.2mm",
-            "Bs1": "3.37mm",
-            "Bs2": "4.8mm",
-            "Rs": "1.5mm",
-            "SetAngle": "10deg",
-        }
+    def set_stator(self):
+        self.stator = Stator(self)
 
     def set_winds_params(self):
         self.wind_params = {
@@ -76,34 +120,11 @@ class Geometry(GeometryBase):
         self.rotor_r_min = self.mm_to_str("geom_params", "DiaShaft") / 2
         self.rotor_r_max = self.mm_to_str("geom_params", "DiaStatorGap") / 2 - self.mm_to_str("geom_params", "Airgap")
 
-    def set_udp_par_list_stator(self):
-        self.udp_par_list_stator = [
-            ["DiaGap", "DiaStatorGap"],
-            ["DiaYoke", "DiaStatorYoke"],
-            ["Length", "0mm"],
-            ["Skew", "0deg"],
-            ["Slots", "SlotNumber"],
-            ["SlotType", "SlotType"],
-            ["Hs0", "Hs0"],
-            ["Hs01", "0mm"],
-            ["Hs1", "Hs1"],
-            ["Hs2", "Hs2"],
-            ["Bs0", "Bs0"],
-            ["Bs1", "Bs1"],
-            ["Bs2", "Bs2"],
-            ["Rs", "Rs"],
-            ["FilletType", "0"],
-            ["HalfSlot", "0"],
-            ["SegAngle", "0deg"],
-            ["LenRegion", "0mm"],
-            ["InfoCore", "0"],
-        ]
-
     def build_stator(self, m2d: Maxwell2d) -> None:
         self._push_stator_variables(m2d)
         shaft_id, region_id, band_id = self._build_vacuum_regions(m2d)
         self._assign_rotor_motion(m2d)
-        stator_id = self._build_stator_core(m2d)
+        stator_id = self.stator.build_stator_core(m2d)
         id_coils = self._build_stator_coils(m2d)
         self._split_for_symmetry(m2d, [stator_id, shaft_id, region_id, band_id])
         self._assign_boundary_conditions(m2d)
@@ -112,7 +133,7 @@ class Geometry(GeometryBase):
         # core loss
         m2d.set_core_losses("Stator", core_loss_on_field=False)
 
-        self.stator_id = stator_id
+        self.stator.stator_id = stator_id
         self.shaft_id = shaft_id
         self.region_id = region_id
         self.band_id = band_id
@@ -128,21 +149,6 @@ class Geometry(GeometryBase):
             angular_velocity="RotSpeed",
             has_rotation_limits=False,
         )
-
-    def _build_stator_core(self, m2d: Maxwell2d):
-        modeler = m2d.modeler
-        assert isinstance(modeler, Modeler2D)
-
-        stator_id = modeler.create_udp(
-            dll="RMxprt/SlotCore.dll",
-            parameters=self.udp_par_list_stator,
-            library="syslib",
-            name="Stator",
-            # SolveInside="True",
-        )
-        stator_id.material_name = self.Fe
-
-        return stator_id
 
     def _build_stator_coils(self, m2d: Maxwell2d):
         modeler = m2d.modeler

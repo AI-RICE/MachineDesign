@@ -11,18 +11,24 @@ from machine_design.designs.computation import ComputationBase
 from machine_design.generic.transforms import electrical_angle, to_dq, voltage_from_flux, voltage_phases_from_flux
 
 from .synrm_3f_36s import Geometry as BaseGeometry
+from .synrm_3f_36s import Stator as BaseStator
 
 
-class Geometry(BaseGeometry):
-    def set_geom_params(self):
-        super().set_geom_params()
-        self.geom_params["SlotNumber"] = "40"
-
+class Stator(BaseStator):
     def set_slot_params(self):
         super().set_slot_params()
         self.slot_params["Bs1"] = "3.0mm"
         self.slot_params["Bs2"] = "4.3mm"
         self.slot_params["SetAngle"] = "9deg"
+
+
+class Geometry(BaseGeometry):
+    def set_stator(self):
+        self.stator = Stator(self)
+
+    def set_geom_params(self):
+        super().set_geom_params()
+        self.geom_params["SlotNumber"] = "40"
 
     def set_winds_params(self):
         super().set_winds_params()

@@ -73,7 +73,7 @@ class GeometryBase(ABC):
         # Outer region
         region_id = modeler.create_circle(
             origin=[0, 0, 0],
-            radius="DiaStatorYoke/2",
+            radius="StatorDiaYoke/2",
             # num_sides="SegAngle",
             is_covered=True,
             name="Region",
@@ -81,7 +81,7 @@ class GeometryBase(ABC):
         # Band
         band_id = modeler.create_circle(
             origin=[0, 0, 0],
-            radius="(DiaStatorGap - (1.0 * Airgap))/2",
+            radius="(StatorDiaGap - (1.0 * Airgap))/2",
             # num_sides="mapping_angle",
             is_covered=True,
             name="Band",
@@ -89,7 +89,7 @@ class GeometryBase(ABC):
         # Shaft
         shaft_id = modeler.create_circle(
             origin=[0, 0, 0],
-            radius="DiaShaft/2",
+            radius="RotorDiaYoke/2",
             is_covered=True,
             name="Shaft",
         )
@@ -121,7 +121,7 @@ class GeometryBase(ABC):
         assert isinstance(modeler, Modeler2D)
 
         # Symmetrical boundary conditions
-        pos_1 = "DiaStatorGap/4"
+        pos_1 = "StatorDiaGap/4"
         id_bc_1 = modeler.get_edgeid_from_position(position=[pos_1, 0, 0], assignment="Region")
         id_bc_2 = modeler.get_edgeid_from_position(
             position=[
@@ -140,7 +140,7 @@ class GeometryBase(ABC):
             boundary="Symmetry",
         )
         # Zero vector potential
-        pos_2 = "(DiaStatorYoke/2)"
+        pos_2 = "(StatorDiaYoke/2)"
         id_bc_az = modeler.get_edgeid_from_position(
             position=[
                 pos_2 + "*cos((360deg/SymmetryFactor/2))",

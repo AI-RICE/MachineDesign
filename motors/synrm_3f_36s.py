@@ -15,56 +15,57 @@ from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_
 class Rotor(RotorBase):
     def set_rotor_params(self):
         self.rotor_params = {
-            "DiaShaft": "25mm",
             "Airgap": "0.225mm",
-            "Poles": "4",
+            "RotorDiaGap": "StatorDiaGap-2*Airgap",
+            "RotorDiaYoke": "25mm",
+            "RotorPoles": "4",
         }
 
     def set_rot_points(self):
         self.rot_points = [
-            ["DiaShaft/2*cos(360deg/SymmetryFactor)", "DiaShaft/2*sin(360deg/SymmetryFactor)", "0mm"],
-            ["DiaShaft/2*cos(360deg/(2*SymmetryFactor))", "DiaShaft/2*sin(360deg/(2*SymmetryFactor))", "0mm"],
-            ["DiaShaft/2", "0mm", "0mm"],
-            ["DiaStatorGap/2-Airgap", "0mm", "0mm"],
-            ["(DiaStatorGap/2-Airgap)*cos(360deg/(2*SymmetryFactor))", "(DiaStatorGap/2-Airgap)*sin(360deg/(2*SymmetryFactor))", "0mm"],
-            ["(DiaStatorGap/2-Airgap)*cos(360deg/SymmetryFactor)", "(DiaStatorGap/2-Airgap)*sin(360deg/SymmetryFactor)", "0mm"],
+            ["RotorDiaYoke/2*cos(360deg/SymmetryFactor)", "RotorDiaYoke/2*sin(360deg/SymmetryFactor)", "0mm"],
+            ["RotorDiaYoke/2*cos(360deg/(2*SymmetryFactor))", "RotorDiaYoke/2*sin(360deg/(2*SymmetryFactor))", "0mm"],
+            ["RotorDiaYoke/2", "0mm", "0mm"],
+            ["RotorDiaGap/2", "0mm", "0mm"],
+            ["(RotorDiaGap/2)*cos(360deg/(2*SymmetryFactor))", "(RotorDiaGap/2)*sin(360deg/(2*SymmetryFactor))", "0mm"],
+            ["(RotorDiaGap/2)*cos(360deg/SymmetryFactor)", "(RotorDiaGap/2)*sin(360deg/SymmetryFactor)", "0mm"],
         ]
 
 
 class Stator(StatorBase):
     def set_slot_params(self):
         self.slot_params = {
-            "DiaStatorGap": "79mm",
-            "DiaStatorYoke": "125mm",
-            "SlotNumber": "36",
-            "SlotType": "3",
-            "StatorSkewAngle": "0deg",
-            "Hs0": "0.95mm",
-            "Hs1": "0.31mm",
-            "Hs2": "8.24mm",
-            "Bs0": "2.2mm",
-            "Bs1": "3.37mm",
-            "Bs2": "4.8mm",
-            "Rs": "1.5mm",
+            "StatorDiaGap": "79mm",
+            "StatorDiaYoke": "125mm",
+            "StatorSlots": "36",
+            "StatorSlotType": "3",
+            "StatorSkew": "0deg",
+            "StatorHs0": "0.95mm",
+            "StatorHs1": "0.31mm",
+            "StatorHs2": "8.24mm",
+            "StatorBs0": "2.2mm",
+            "StatorBs1": "3.37mm",
+            "StatorBs2": "4.8mm",
+            "StatorRs": "1.5mm",
             "SetAngle": "10deg",
         }
 
     def set_udp_par_list_stator(self):
         self.udp_par_list_stator = [
-            ["DiaGap", "DiaStatorGap"],
-            ["DiaYoke", "DiaStatorYoke"],
+            ["DiaGap", "StatorDiaGap"],
+            ["DiaYoke", "StatorDiaYoke"],
             ["Length", "0mm"],
-            ["Skew", "0deg"],
-            ["Slots", "SlotNumber"],
-            ["SlotType", "SlotType"],
-            ["Hs0", "Hs0"],
+            ["Skew", "StatorSkew"],
+            ["Slots", "StatorSlots"],
+            ["SlotType", "StatorSlotType"],
+            ["Hs0", "StatorHs0"],
             ["Hs01", "0mm"],
-            ["Hs1", "Hs1"],
-            ["Hs2", "Hs2"],
-            ["Bs0", "Bs0"],
-            ["Bs1", "Bs1"],
-            ["Bs2", "Bs2"],
-            ["Rs", "Rs"],
+            ["Hs1", "StatorHs1"],
+            ["Hs2", "StatorHs2"],
+            ["Bs0", "StatorBs0"],
+            ["Bs1", "StatorBs1"],
+            ["Bs2", "StatorBs2"],
+            ["Rs", "StatorRs"],
             ["FilletType", "0"],
             ["HalfSlot", "0"],
             ["SegAngle", "0deg"],
@@ -92,12 +93,12 @@ class Winding(WindingBase):
     def set_winds_params(self):
         self.n_phases = 3
         self.wind_params = {
-            "Layers": "1",
-            "ParallelPaths": "1",
-            "CoilPitch": "9",  # coil pitch in slots
-            "SlotLiner": "0.3mm",
-            "SpaceLayers": "0.2mm",
-            "Nc": "68/Layers",  # turns per coil
+            "WindingLayers": "1",
+            "WindingParallelPaths": "1",
+            "WindingCoilPitch": "9",  # coil pitch in slots
+            "WindingSlotLiner": "0.3mm",
+            "WindingSpaceLayers": "0.2mm",
+            "WindingNc": "68/WindingLayers",  # turns per coil
         }
 
     def build_stator_coils(self, m2d: Maxwell2d):
@@ -105,16 +106,16 @@ class Winding(WindingBase):
         assert isinstance(modeler, Modeler2D)
 
         id_coils = []
-        for i_layer in range(int(self.wind_params["Layers"])):
+        for i_layer in range(int(self.wind_params["WindingLayers"])):
             coil_id = modeler.create_rectangle(
-                origin=[f"DiaStatorGap/2+Hs0+Hs1+SlotLiner+{i_layer}*((Hs2+Rs/2-2*SlotLiner-(Layers-1)*SpaceLayers)/Layers+SpaceLayers)", "-(Bs1/2-SlotLiner)", 0],
-                sizes=["(Hs2+Rs/2-2*SlotLiner-(Layers-1)*SpaceLayers)/Layers", "Bs1-2*SlotLiner", 0],
+                origin=[f"StatorDiaGap/2+StatorHs0+StatorHs1+WindingSlotLiner+{i_layer}*((StatorHs2+StatorRs/2-2*WindingSlotLiner-(WindingLayers-1)*WindingSpaceLayers)/WindingLayers+WindingSpaceLayers)", "-(StatorBs1/2-WindingSlotLiner)", 0],
+                sizes=["(StatorHs2+StatorRs/2-2*WindingSlotLiner-(WindingLayers-1)*WindingSpaceLayers)/WindingLayers", "StatorBs1-2*WindingSlotLiner", 0],
                 name=f"Coil{i_layer}",
                 material="copper",
             )
 
-            modeler.rotate(assignment=coil_id, axis="Z", angle="360deg/SlotNumber/2")
-            coil_id.duplicate_around_axis(axis="Z", angle="360deg/SlotNumber", clones="SlotNumber/Poles", create_new_objects=True)
+            modeler.rotate(assignment=coil_id, axis="Z", angle="360deg/StatorSlots/2")
+            coil_id.duplicate_around_axis(axis="Z", angle="360deg/StatorSlots", clones="StatorSlots/RotorPoles", create_new_objects=True)
             id_coils += modeler.get_objects_w_string(string_name=f"Coil{i_layer}", case_sensitive=True)
 
         return id_coils
@@ -134,7 +135,7 @@ class Geometry(GeometryBase):
         self.mod_params = {
             "StackLength": "85mm",
             "ModelLength": "85mm",
-            "SymmetryFactor": "Poles",
+            "SymmetryFactor": "RotorPoles",
         }
 
     def set_rotor(self):

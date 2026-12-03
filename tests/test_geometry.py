@@ -58,22 +58,22 @@ class _DummyGeometry(GeometryBase):
         pass
 
 
-ROTOR_PARAMS = {"DiaShaft": "25mm", "Airgap": "0.2mm", "Poles": "4"}
-WIND_PARAMS = {"Layers": "1", "CoilPitch": "9", "Nc": "10", "ParallelPaths": "1"}
+ROTOR_PARAMS = {"Airgap": "0.2mm", "RotorDiaGap": "StatorDiaGap-2*Airgap", "RotorDiaYoke": "25mm", "RotorPoles": "4"}
+WIND_PARAMS = {"WindingLayers": "1", "WindingCoilPitch": "9", "WindingNc": "10", "WindingParallelPaths": "1"}
 SLOT_PARAMS = {
-    "DiaStatorGap": "80mm",
-    "DiaStatorYoke": "125mm",
-    "SlotNumber": "36",
-    "SlotType": "3",
-    "Hs0": "1mm",
-    "Hs1": "1mm",
-    "Hs2": "8mm",
-    "Bs0": "2mm",
-    "Bs1": "3mm",
-    "Bs2": "4mm",
-    "Rs": "1mm",
+    "StatorDiaGap": "80mm",
+    "StatorDiaYoke": "125mm",
+    "StatorSlots": "36",
+    "StatorSlotType": "3",
+    "StatorHs0": "1mm",
+    "StatorHs1": "1mm",
+    "StatorHs2": "8mm",
+    "StatorBs0": "2mm",
+    "StatorBs1": "3mm",
+    "StatorBs2": "4mm",
+    "StatorRs": "1mm",
 }
-MOD_PARAMS = {"StackLength": "85mm", "SymmetryFactor": "Poles"}
+MOD_PARAMS = {"StackLength": "85mm", "SymmetryFactor": "RotorPoles"}
 
 
 def _make_geometry(

@@ -18,16 +18,16 @@ from .synrm_3f_36s import Winding as BaseWinding
 class Stator(BaseStator):
     def set_slot_params(self):
         super().set_slot_params()
-        self.slot_params["SlotNumber"] = "40"
-        self.slot_params["Bs1"] = "3.0mm"
-        self.slot_params["Bs2"] = "4.3mm"
+        self.slot_params["StatorSlots"] = "40"
+        self.slot_params["StatorBs1"] = "3.0mm"
+        self.slot_params["StatorBs2"] = "4.3mm"
         self.slot_params["SetAngle"] = "9deg"
 
 
 class Winding(BaseWinding):
     def set_winds_params(self):
         super().set_winds_params()
-        self.wind_params["Nc"] = "113/Layers"
+        self.wind_params["WindingNc"] = "113/WindingLayers"
         self.n_phases = 5
 
 

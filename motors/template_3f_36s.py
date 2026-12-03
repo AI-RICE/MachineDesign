@@ -35,10 +35,10 @@ class Rotor(Rotor3f36s):
 
     def _udp_par_list_rotor(self, info_core: str) -> list[list[str]]:
         return [
-            ["DiaGap", "DiaStatorGap-2*Airgap"],
-            ["DiaYoke", "DiaShaft"],
+            ["DiaGap", "RotorDiaGap"],
+            ["DiaYoke", "RotorDiaYoke"],
             ["Length", "0mm"],
-            ["Poles", "Poles"],
+            ["Poles", "RotorPoles"],
             *[[name, f"Rotor{name}"] for name in self.template_params],
             ["LenRegion", "0mm"],
             ["InfoCore", info_core],
@@ -54,8 +54,8 @@ class Rotor(Rotor3f36s):
         rotor_id = modeler.create_udp(dll="RMxprt/PMCore.dll", parameters=self._udp_par_list_rotor("0"), library="syslib", name="Rotor")
         modeler.purge_history([rotor_id.name])
 
-        magnets_id = modeler.create_circle(origin=[0, 0, 0], radius="DiaStatorGap/2-Airgap", is_covered=True, name="Magnet")
-        shaft_tmp = modeler.create_circle(origin=[0, 0, 0], radius="DiaShaft/2", is_covered=True, name="ShaftTmp")
+        magnets_id = modeler.create_circle(origin=[0, 0, 0], radius="RotorDiaGap/2", is_covered=True, name="Magnet")
+        shaft_tmp = modeler.create_circle(origin=[0, 0, 0], radius="RotorDiaYoke/2", is_covered=True, name="ShaftTmp")
         modeler.subtract(blank_list=[magnets_id], tool_list=[shaft_tmp], keep_originals=False)
         modeler.subtract(blank_list=[magnets_id], tool_list=[rotor_id], keep_originals=True)
         magnet_ids = modeler.separate_bodies(assignment=magnets_id.name) or [magnets_id]

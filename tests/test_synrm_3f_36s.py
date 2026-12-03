@@ -29,38 +29,39 @@ def test_iron(geometry):
 def test_rotor_params(geometry):
     assert geometry.rotor.PolePairs == 2
     assert geometry.rotor.rotor_params == {
-        "DiaShaft": "25mm",
         "Airgap": "0.225mm",
-        "Poles": "4",
+        "RotorDiaGap": "StatorDiaGap-2*Airgap",
+        "RotorDiaYoke": "25mm",
+        "RotorPoles": "4",
     }
 
 
 def test_slot_params(geometry):
     assert geometry.stator.slot_params == {
-        "DiaStatorGap": "79mm",
-        "DiaStatorYoke": "125mm",
-        "SlotNumber": "36",
-        "SlotType": "3",
-        "StatorSkewAngle": "0deg",
-        "Hs0": "0.95mm",
-        "Hs1": "0.31mm",
-        "Hs2": "8.24mm",
-        "Bs0": "2.2mm",
-        "Bs1": "3.37mm",
-        "Bs2": "4.8mm",
-        "Rs": "1.5mm",
+        "StatorDiaGap": "79mm",
+        "StatorDiaYoke": "125mm",
+        "StatorSlots": "36",
+        "StatorSlotType": "3",
+        "StatorSkew": "0deg",
+        "StatorHs0": "0.95mm",
+        "StatorHs1": "0.31mm",
+        "StatorHs2": "8.24mm",
+        "StatorBs0": "2.2mm",
+        "StatorBs1": "3.37mm",
+        "StatorBs2": "4.8mm",
+        "StatorRs": "1.5mm",
         "SetAngle": "10deg",
     }
 
 
 def test_wind_params(geometry):
     assert geometry.winding.wind_params == {
-        "Layers": "1",
-        "ParallelPaths": "1",
-        "CoilPitch": "9",
-        "SlotLiner": "0.3mm",
-        "SpaceLayers": "0.2mm",
-        "Nc": "68/Layers",
+        "WindingLayers": "1",
+        "WindingParallelPaths": "1",
+        "WindingCoilPitch": "9",
+        "WindingSlotLiner": "0.3mm",
+        "WindingSpaceLayers": "0.2mm",
+        "WindingNc": "68/WindingLayers",
     }
 
 
@@ -68,7 +69,7 @@ def test_mod_params(geometry):
     assert geometry.mod_params == {
         "StackLength": "85mm",
         "ModelLength": "85mm",
-        "SymmetryFactor": "Poles",
+        "SymmetryFactor": "RotorPoles",
     }
 
 
@@ -139,12 +140,12 @@ def test_post_params_plot_names_unique(computation):
 
 
 def test_mm_to_float(geometry):
-    assert mm_to_float(geometry.rotor.rotor_params["DiaShaft"]) == pytest.approx(25.0)
+    assert mm_to_float(geometry.rotor.rotor_params["RotorDiaYoke"]) == pytest.approx(25.0)
 
 
 def test_mm_to_float_raises_without_mm_suffix(geometry):
     with pytest.raises(Exception):
-        mm_to_float(geometry.stator.slot_params["SlotNumber"])
+        mm_to_float(geometry.stator.slot_params["StatorSlots"])
 
 
 def test_extract_results_converts_units(computation):

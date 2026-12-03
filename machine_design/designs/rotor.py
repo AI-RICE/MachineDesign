@@ -30,15 +30,15 @@ class RotorBase(ABC):
 
     @property
     def PolePairs(self) -> int:
-        return int(self.rotor_params["Poles"]) // 2
+        return int(self.rotor_params["RotorPoles"]) // 2
 
     @property
     def rotor_r_min(self) -> float:
-        return mm_to_float(self.rotor_params["DiaShaft"]) / 2
+        return mm_to_float(self.rotor_params["RotorDiaYoke"]) / 2
 
     @property
     def rotor_r_max(self) -> float:
-        dia_stator_gap = mm_to_float(self.geometry.stator.slot_params["DiaStatorGap"])
+        dia_stator_gap = mm_to_float(self.geometry.stator.slot_params["StatorDiaGap"])
         airgap = mm_to_float(self.rotor_params["Airgap"])
         return dia_stator_gap / 2 - airgap
 

@@ -3,30 +3,31 @@ from typing import TypedDict
 
 
 class StatorParams(TypedDict):
-    DiaStatorGap: str
-    DiaStatorYoke: str
-    SlotNumber: str
-    SlotType: str
-    Hs0: str
-    Hs1: str
-    Hs2: str
-    Bs0: str
-    Bs1: str
-    Bs2: str
-    Rs: str
+    StatorDiaGap: str
+    StatorDiaYoke: str
+    StatorSlots: str
+    StatorSlotType: str
+    StatorHs0: str
+    StatorHs1: str
+    StatorHs2: str
+    StatorBs0: str
+    StatorBs1: str
+    StatorBs2: str
+    StatorRs: str
 
 
 class WindingParams(TypedDict):
-    Layers: str
-    CoilPitch: str
-    Nc: str
-    ParallelPaths: str
+    WindingLayers: str
+    WindingCoilPitch: str
+    WindingNc: str
+    WindingParallelPaths: str
 
 
 class RotorParams(TypedDict):
-    DiaShaft: str
     Airgap: str
-    Poles: str
+    RotorDiaGap: str
+    RotorDiaYoke: str
+    RotorPoles: str
 
 
 def check_required_params(params: Mapping[str, object], required_keys: frozenset[str], owner: object) -> None:

@@ -39,9 +39,6 @@ class _DummyGeometry(GeometryBase):
         self._mod_params = mod_params
         super().__init__()
 
-    def set_iron(self):
-        pass
-
     def set_stator(self):
         self.stator = _DummyStator(self)
 

@@ -5,7 +5,7 @@ import numpy as np
 from ansys.aedt.core import Maxwell2d
 from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
-from .params import RotorParams, check_required_params
+from .params import DEFAULT_IRON, RotorParams, check_required_params
 from .units import mm_to_float
 
 if TYPE_CHECKING:
@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 class RotorBase(ABC):
     rotor_params: RotorParams
+    iron: str = DEFAULT_IRON
 
     def __init__(self, geometry: "GeometryBase") -> None:
         self.geometry = geometry
@@ -48,7 +49,7 @@ class RotorBase(ABC):
 
         rotor_id = modeler.create_polyline(points=self.rot_points, segment_type=["Arc", "Line", "Arc"], cover_surface=True, name="Rotor")
         self.rotor_id = rotor_id
-        rotor_id.material_name = self.geometry.Fe
+        rotor_id.material_name = self.iron
         self.magnet_ids = []
         self.magnet_cs_ids = []
 

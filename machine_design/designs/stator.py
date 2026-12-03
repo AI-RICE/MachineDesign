@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from ansys.aedt.core import Maxwell2d
 
-from .params import StatorParams, check_required_params
+from .params import DEFAULT_IRON, StatorParams, check_required_params
 
 if TYPE_CHECKING:
     from .geometry import GeometryBase
@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
 class StatorBase(ABC):
     slot_params: StatorParams
+    iron: str = DEFAULT_IRON
 
     def __init__(self, geometry: "GeometryBase") -> None:
         self.geometry = geometry

@@ -1,6 +1,8 @@
 from collections.abc import Mapping
 from typing import TypedDict
 
+DEFAULT_IRON = "Cogent Power - M350-50A, B-H at 50Hz"
+
 
 class StatorParams(TypedDict):
     StatorDiaGap: str

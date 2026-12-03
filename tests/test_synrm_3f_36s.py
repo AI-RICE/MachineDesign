@@ -23,7 +23,8 @@ def test_setup_name(computation):
 
 
 def test_iron(geometry):
-    assert geometry.Fe == "Cogent Power - M350-50A, B-H at 50Hz"
+    assert geometry.stator.iron == "Cogent Power - M350-50A, B-H at 50Hz"
+    assert geometry.rotor.iron == "Cogent Power - M350-50A, B-H at 50Hz"
 
 
 def test_rotor_params(geometry):

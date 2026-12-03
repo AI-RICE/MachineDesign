@@ -84,7 +84,7 @@ class Stator(StatorBase):
             name="Stator",
             # SolveInside="True",
         )
-        stator_id.material_name = self.geometry.Fe
+        stator_id.material_name = self.iron
 
         return stator_id
 
@@ -122,9 +122,6 @@ class Winding(WindingBase):
 
 
 class Geometry(GeometryBase):
-    def set_iron(self):
-        self.Fe = "Cogent Power - M350-50A, B-H at 50Hz"
-
     def set_stator(self):
         self.stator = Stator(self)
 

@@ -78,7 +78,7 @@ class Rotor(Rotor3f36s):
         modeler.set_working_coordinate_system("Global")
         modeler.split(assignment=names, plane="ZX", sides="PositiveOnly")
 
-        rotor_id.material_name = self.geometry.Fe
+        rotor_id.material_name = self.iron
         self.rotor_id = rotor_id
         self.magnet_ids = [modeler[m.name] for m in magnet_ids if m.name in modeler.object_names]
 

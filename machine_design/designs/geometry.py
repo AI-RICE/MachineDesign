@@ -187,6 +187,7 @@ class GeometryBase(ABC):
         coercivity: float | None = None,
         coercivity_dir: tuple[float, float, float] = (0.0, 0.0, 0.0),
     ):
+        # TODO: fix optional variables and move where it belongs
         if name.lower() in m2d.materials.material_keys:
             return m2d.materials[name]
 

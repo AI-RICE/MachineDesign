@@ -50,7 +50,6 @@ def test_stator_params(geometry):
         "StatorBs1": "3.37mm",
         "StatorBs2": "4.8mm",
         "StatorRs": "1.5mm",
-        "SetAngle": "10deg",
     }
 
 

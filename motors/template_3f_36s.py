@@ -2,6 +2,7 @@ import numpy as np
 from ansys.aedt.core import Maxwell2d
 from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
+from machine_design.designs.reserved_variables import check_no_reserved_variable_names
 from machine_design.designs.rotor import Magnets
 from machine_design.optimization.geometry import rotate
 from motors.synrm_3f_36s import Computation as Computation3f36s
@@ -17,6 +18,7 @@ class Rotor(Rotor3f36s):
     def __init__(self) -> None:
         super().__init__()
         self.set_template_params()
+        check_no_reserved_variable_names({f"Rotor{k}": v for k, v in self.template_params.items()})
 
     def create_magnets(self) -> None:
         props = dict(permeability=1.05, conductivity=0, density=7500, coercivity=900000, coercivity_dir=(1.0, 0.0, 0.0))

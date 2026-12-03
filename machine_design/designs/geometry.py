@@ -76,6 +76,8 @@ class GeometryBase(ABC):
         )
 
     def build_rotor(self, m2d: Maxwell2d) -> None:
+        if self.rotor.rotor_id is not None:
+            raise RuntimeError("Rotor already built, call delete_rotor first")
         self.rotor.build_rotor(m2d)
 
     def _set_appearance(self, obj, color, transparency: float) -> None:

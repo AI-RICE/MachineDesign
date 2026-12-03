@@ -14,6 +14,7 @@ class RotorBase(ABC):
     magnets: "Magnets | None"
 
     def __init__(self) -> None:
+        self.rotor_id = None
         self.set_rotor_params()
         check_required_params(self.rotor_params, RotorParams.__required_keys__, self)
         self.set_rot_points()
@@ -70,6 +71,7 @@ class RotorBase(ABC):
     def delete_rotor(self, m2d: Maxwell2d) -> None:
         assert isinstance(m2d.modeler, Modeler2D)
         m2d.modeler.delete(self.rotor_id)
+        self.rotor_id = None
 
 
 class Magnets:

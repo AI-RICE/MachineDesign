@@ -20,7 +20,6 @@ class Stator(BaseStator):
         self.stator_params["StatorBs1"] = "2.0mm"
         self.stator_params["StatorBs2"] = "2.85mm"
         self.stator_params["StatorRs"] = "1.0mm"
-        self.stator_params["SetAngle"] = "6deg"
 
 
 class Winding(BaseWinding):

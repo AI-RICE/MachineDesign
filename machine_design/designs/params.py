@@ -9,6 +9,7 @@ class StatorParams(TypedDict):
     StatorDiaYoke: str
     StatorSlots: str
     StatorSlotType: str
+    StatorSkew: str
     StatorHs0: str
     StatorHs1: str
     StatorHs2: str

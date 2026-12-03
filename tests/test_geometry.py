@@ -74,6 +74,7 @@ STATOR_PARAMS = {
     "StatorDiaYoke": "125mm",
     "StatorSlots": "36",
     "StatorSlotType": "3",
+    "StatorSkew": "0deg",
     "StatorHs0": "1mm",
     "StatorHs1": "1mm",
     "StatorHs2": "8mm",

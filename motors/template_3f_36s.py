@@ -108,8 +108,8 @@ class Geometry(Geometry3f36s):
     def set_rotor(self):
         self.rotor = Rotor()
 
-    def build_stator(self, m2d: Maxwell2d) -> None:
-        super().build_stator(m2d)
+    def build_model(self, m2d: Maxwell2d) -> None:
+        super().build_model(m2d)
         self._create_material(m2d, self.rotor.magnet, **self.rotor.magnet_props)
 
     def build_rotor(self, m2d: Maxwell2d) -> None:

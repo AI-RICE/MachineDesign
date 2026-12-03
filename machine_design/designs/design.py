@@ -31,7 +31,7 @@ class Design:
 
     def add_stator(self) -> None:
         self.computation.push_variables(self.m2d)
-        self.geometry.build_stator(self.m2d)
+        self.geometry.build_model(self.m2d)
         self.computation.create_setup(self.m2d)
 
     def add_rotor(self) -> None:

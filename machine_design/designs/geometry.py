@@ -33,7 +33,7 @@ class GeometryBase(ABC):
     @abstractmethod
     def set_mod_params(self): ...
 
-    def build_stator(self, m2d: Maxwell2d) -> None:
+    def build_model(self, m2d: Maxwell2d) -> None:
         self._push_variables(m2d)
         self._build_vacuum_regions(m2d)
         self._assign_rotor_motion(m2d)

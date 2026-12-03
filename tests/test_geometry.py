@@ -63,7 +63,7 @@ class _DummyGeometry(GeometryBase):
     def set_rotor(self):
         self.rotor = _DummyRotor(self._rotor_params)
 
-    def build_stator(self, m2d):
+    def build_model(self, m2d):
         pass
 
 

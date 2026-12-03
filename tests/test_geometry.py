@@ -58,20 +58,59 @@ class _DummyGeometry(GeometryBase):
         pass
 
 
+ROTOR_PARAMS = {"DiaShaft": "25mm", "Airgap": "0.2mm", "Poles": "4"}
+WIND_PARAMS = {"Layers": "1", "CoilPitch": "9", "Nc": "10", "ParallelPaths": "1"}
+SLOT_PARAMS = {
+    "DiaStatorGap": "80mm",
+    "DiaStatorYoke": "125mm",
+    "SlotNumber": "36",
+    "SlotType": "3",
+    "Hs0": "1mm",
+    "Hs1": "1mm",
+    "Hs2": "8mm",
+    "Bs0": "2mm",
+    "Bs1": "3mm",
+    "Bs2": "4mm",
+    "Rs": "1mm",
+}
+MOD_PARAMS = {"StackLength": "85mm", "SymmetryFactor": "Poles"}
+
+
+def _make_geometry(
+    rotor_params: dict | None = None,
+    wind_params: dict | None = None,
+    slot_params: dict | None = None,
+    mod_params: dict | None = None,
+) -> _DummyGeometry:
+    return _DummyGeometry(
+        {**ROTOR_PARAMS, **(rotor_params or {})},
+        {**WIND_PARAMS, **(wind_params or {})},
+        {**SLOT_PARAMS, **(slot_params or {})},
+        {**MOD_PARAMS, **(mod_params or {})},
+    )
+
+
 def test_no_reserved_names_does_not_raise():
-    _DummyGeometry({"Poles": "4"}, {"Nc": "10"}, {"DiaStatorGap": "80mm"}, {"StackLength": "85mm"})
+    _make_geometry()
 
 
 def test_reserved_name_in_rotor_params_raises():
     with pytest.raises(ValueError, match="Distance"):
-        _DummyGeometry({"Distance": "80mm"}, {}, {}, {})
+        _make_geometry(rotor_params={"Distance": "80mm"})
 
 
 def test_reserved_name_in_mod_params_raises():
     with pytest.raises(ValueError, match="Time"):
-        _DummyGeometry({}, {}, {}, {"Time": "1s"})
+        _make_geometry(mod_params={"Time": "1s"})
 
 
 def test_reserved_name_check_is_case_insensitive():
     with pytest.raises(ValueError, match="z"):
-        _DummyGeometry({}, {}, {"z": "1mm"}, {})
+        _make_geometry(slot_params={"z": "1mm"})
+
+
+def test_missing_required_param_raises():
+    rotor_params = dict(ROTOR_PARAMS)
+    del rotor_params["Airgap"]
+    with pytest.raises(ValueError, match="Airgap"):
+        _DummyGeometry(rotor_params, WIND_PARAMS, SLOT_PARAMS, MOD_PARAMS)

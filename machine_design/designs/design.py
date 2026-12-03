@@ -35,7 +35,7 @@ class Design:
         self.computation.create_setup(self.m2d)
 
     def add_rotor(self) -> None:
-        self.geometry.rotor.build_rotor(self.m2d)
+        self.geometry.build_rotor(self.m2d)
 
     def add_rotor_barrier(self, barrier_points, segment_type=None) -> None:
         self.geometry.rotor.add_rotor_barrier(self.m2d, barrier_points, segment_type)

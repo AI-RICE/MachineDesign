@@ -64,10 +64,10 @@ class Winding(RectangleWinding):
 
 class Geometry(GeometryBase):
     def set_stator(self):
-        self.stator = Stator(self)
+        self.stator = Stator()
 
     def set_winding(self):
-        self.winding = Winding(self)
+        self.winding = Winding()
 
     def set_mod_params(self):
         self.mod_params = {
@@ -77,7 +77,7 @@ class Geometry(GeometryBase):
         }
 
     def set_rotor(self):
-        self.rotor = Rotor(self)
+        self.rotor = Rotor()
 
     def build_stator(self, m2d: Maxwell2d) -> None:
         self._push_stator_variables(m2d)

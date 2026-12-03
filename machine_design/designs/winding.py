@@ -1,21 +1,15 @@
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
 
 from ansys.aedt.core import Maxwell2d
 from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
 from .params import RectangleWindingParams, WindingParams, check_required_params
 
-if TYPE_CHECKING:
-    from .geometry import GeometryBase
-
-
 class WindingBase(ABC):
     wind_params: WindingParams
     n_phases: int
 
-    def __init__(self, geometry: "GeometryBase") -> None:
-        self.geometry = geometry
+    def __init__(self) -> None:
         self.set_winds_params()
         check_required_params(self.wind_params, WindingParams.__required_keys__, self)
         if not hasattr(self, "n_phases"):
@@ -31,8 +25,8 @@ class WindingBase(ABC):
 class RectangleWinding(WindingBase):
     wind_params: RectangleWindingParams
 
-    def __init__(self, geometry: "GeometryBase") -> None:
-        super().__init__(geometry)
+    def __init__(self) -> None:
+        super().__init__()
         check_required_params(self.wind_params, RectangleWindingParams.__required_keys__, self)
 
     def build_stator_coils(self, m2d: Maxwell2d):

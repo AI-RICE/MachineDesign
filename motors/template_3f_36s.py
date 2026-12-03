@@ -13,8 +13,8 @@ __all__ = ["Geometry", "Computation", "Rotor"]
 
 
 class Rotor(Rotor3f36s):
-    def __init__(self, geometry: Geometry3f36s) -> None:
-        super().__init__(geometry)
+    def __init__(self) -> None:
+        super().__init__()
         self.set_magnets()
         self.set_template_params()
 
@@ -87,10 +87,10 @@ class Rotor(Rotor3f36s):
             self.assign_magnet_cs(m2d, mag.name, float(np.degrees(np.arctan2(my, mx))))
             mag.material_name = self.magnet
             mag.solve_inside = True
-            self.geometry._set_appearance(mag, (255, 0, 0), 0.0)
+            mag.color = (255, 0, 0)
+            mag.transparency = 0.0
 
         modeler.set_working_coordinate_system("Global")
-        self.reassign_motion_setup(m2d)
 
     def read_magnet_points(self) -> np.ndarray:
         assert len(self.magnet_ids) == 1
@@ -104,20 +104,23 @@ class Rotor(Rotor3f36s):
         x_local, y_local = rotate(pts[:, 0], pts[:, 1], 90 - 180 / (2 * self.PolePairs))
         return np.array([np.min(y_local), np.ptp(y_local), np.ptp(x_local)])
 
-    def reassign_motion_setup(self, m2d: Maxwell2d) -> None:
-        motions = [b.name for b in m2d.boundaries if b.type == "Band"]
-        if motions:
-            m2d.omodelsetup.DeleteMotionSetup(motions)
-        self.geometry._assign_rotor_motion(m2d)
-
-
 class Geometry(Geometry3f36s):
     def set_rotor(self):
-        self.rotor = Rotor(self)
+        self.rotor = Rotor()
 
     def build_stator(self, m2d: Maxwell2d) -> None:
         super().build_stator(m2d)
         self._create_material(m2d, self.rotor.magnet, **self.rotor.magnet_props)
+
+    def build_rotor(self, m2d: Maxwell2d) -> None:
+        super().build_rotor(m2d)
+        self.reassign_motion_setup(m2d)
+
+    def reassign_motion_setup(self, m2d: Maxwell2d) -> None:
+        motions = [b.name for b in m2d.boundaries if b.type == "Band"]
+        if motions:
+            m2d.omodelsetup.DeleteMotionSetup(motions)
+        self._assign_rotor_motion(m2d)
 
 
 class Computation(Computation3f36s):

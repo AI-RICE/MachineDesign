@@ -7,8 +7,12 @@ from machine_design.designs.winding import WindingBase
 
 
 class _DummyStator(StatorBase):
+    def __init__(self, params):
+        self._params = params
+        super().__init__()
+
     def set_stator_params(self):
-        self.stator_params = self.geometry._stator_params
+        self.stator_params = self._params
 
     def set_udp_par_list_stator(self):
         pass
@@ -18,17 +22,25 @@ class _DummyStator(StatorBase):
 
 
 class _DummyWinding(WindingBase):
+    def __init__(self, params):
+        self._params = params
+        super().__init__()
+
     def set_winds_params(self):
         self.n_phases = 3
-        self.wind_params = self.geometry._wind_params
+        self.wind_params = self._params
 
     def build_stator_coils(self, m2d):
         pass
 
 
 class _DummyRotor(RotorBase):
+    def __init__(self, params):
+        self._params = params
+        super().__init__()
+
     def set_rotor_params(self):
-        self.rotor_params = self.geometry._rotor_params
+        self.rotor_params = self._params
 
 
 class _DummyGeometry(GeometryBase):
@@ -40,16 +52,16 @@ class _DummyGeometry(GeometryBase):
         super().__init__()
 
     def set_stator(self):
-        self.stator = _DummyStator(self)
+        self.stator = _DummyStator(self._stator_params)
 
     def set_winding(self):
-        self.winding = _DummyWinding(self)
+        self.winding = _DummyWinding(self._wind_params)
 
     def set_mod_params(self):
         self.mod_params = self._mod_params
 
     def set_rotor(self):
-        self.rotor = _DummyRotor(self)
+        self.rotor = _DummyRotor(self._rotor_params)
 
     def build_stator(self, m2d):
         pass

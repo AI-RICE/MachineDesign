@@ -10,9 +10,9 @@ __all__ = ["Geometry", "Computation", "Rotor"]
 
 
 class Rotor(Rotor3f36s):
-    def __init__(self, geometry: Geometry3f36s) -> None:
+    def __init__(self) -> None:
         self.set_magnets()
-        super().__init__(geometry)
+        super().__init__()
 
     def set_magnets(self):
         self.magnet = "NdFeb"
@@ -21,7 +21,7 @@ class Rotor(Rotor3f36s):
 
 class Geometry(Geometry3f36s):
     def set_rotor(self):
-        self.rotor = Rotor(self)
+        self.rotor = Rotor()
 
     def build_stator(self, m2d: Maxwell2d) -> None:
         super().build_stator(m2d)

@@ -36,6 +36,9 @@ class GeometryBase(ABC):
     @abstractmethod
     def build_stator(self, m2d: Maxwell2d) -> None: ...
 
+    def build_rotor(self, m2d: Maxwell2d) -> None:
+        self.rotor.build_rotor(m2d)
+
     def _set_appearance(self, obj, color, transparency: float) -> None:
         obj.color = color
         obj.transparency = transparency

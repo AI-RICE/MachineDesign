@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
 
 import numpy as np
 from ansys.aedt.core import Maxwell2d
@@ -8,16 +7,11 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 from .params import DEFAULT_IRON, RotorParams, check_required_params
 from .units import mm_to_float
 
-if TYPE_CHECKING:
-    from .geometry import GeometryBase
-
-
 class RotorBase(ABC):
     rotor_params: RotorParams
     iron: str = DEFAULT_IRON
 
-    def __init__(self, geometry: "GeometryBase") -> None:
-        self.geometry = geometry
+    def __init__(self) -> None:
         self.magnet_ids = []
         self.magnet_cs_ids = []
         self.set_rotor_params()

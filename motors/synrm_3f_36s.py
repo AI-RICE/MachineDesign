@@ -80,7 +80,7 @@ class Geometry(GeometryBase):
         }
 
     def build_stator(self, m2d: Maxwell2d) -> None:
-        self._push_stator_variables(m2d)
+        self._push_variables(m2d)
         shaft_id, region_id, band_id = self._build_vacuum_regions(m2d)
         self._assign_rotor_motion(m2d)
         stator_id = self.stator.build_stator_core(m2d)

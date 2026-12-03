@@ -51,19 +51,15 @@ class GeometryBase(ABC):
             self._set_appearance(m2d.modeler[name], (255, 128, 0), 0.0)
         self._set_appearance(self.rotor.rotor_id, (192, 192, 192), 0.0)
 
-    def _push_stator_variables(self, m2d: Maxwell2d) -> None:
+    def _push_variables(self, m2d: Maxwell2d) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
         modeler.model_units = "mm"
-        for k, v in self.stator.stator_params.items():
-            m2d[k] = v
-        for k, v in self.winding.wind_params.items():
-            m2d[k] = v
-        for k, v in self.rotor.rotor_params.items():
-            m2d[k] = v
-        for k, v in self.mod_params.items():
-            m2d[k] = v
+        params_list = [self.stator.stator_params, self.winding.wind_params, self.rotor.rotor_params, self.mod_params]
+        for params in params_list:
+            for k, v in params.items():
+                m2d[k] = v
 
     def _build_vacuum_regions(self, m2d: Maxwell2d):
         modeler = m2d.modeler

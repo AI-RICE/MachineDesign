@@ -16,14 +16,15 @@ from gpytorch.mlls import ExactMarginalLogLikelihood
 
 from machine_design.config import load_config
 from machine_design.designs import load_design
-from machine_design.optimization import HacklGenerator_SixLambdas
-from optimization import (
+from machine_design.optimization import (
+    HacklGenerator_SixLambdas,
     current_inequality_constraints,
     current_peak,
-    init_points,
-    objective,
-    objective_transform,
 )
+
+from machine_design.optimization import init_points_current as init_points
+from machine_design.optimization import objective_current as objective
+from machine_design.optimization import objective_transform_current as objective_transform
 
 torch.set_default_dtype(torch.float64)
 
@@ -43,6 +44,7 @@ current_half_bounds_3f = i_max_3f  # case 1, 3f
 current_half_bounds_5f_i3zero = i_max_5f  # case 2, 5f, id3=iq3=0
 current_half_bounds_5f = (4 / np.pi) * i_max_5f  # case 3, 5f, free id3 and iq3
 v_max = 510
+f_oper = 30.0  # Hz, decrease f to ensure case 1/2/3 stay inside MTPA_0 at t_target=4.0Nm
 
 for case, module_name, n_phases, current_bounds, i_max, v_max in [  # i_max and v_max are set temperally to check the code can work.
     (1, "motors.synrm_3f_60s", 3, np.array([[-current_half_bounds_3f] * 2, [current_half_bounds_3f] * 2]), i_max_3f, v_max),
@@ -61,21 +63,21 @@ for case, module_name, n_phases, current_bounds, i_max, v_max in [  # i_max and 
     ref_cons = {"ripple": 10.0}
     _, _, ref_cons_ripple, _ = objective_transform(0, 0, ref_cons["ripple"])
 
-    project_name = f"SynRM_{n_phases}f_nominal"
+    project_name = f"SynRM_{n_phases}f_nominal_{f_oper:g}Hz"
     design_name = "Design01"
     path_data = os.path.join(os.getcwd(), "data")
-    root_init = f"results/results_{case_name}"
+    root_init = f"results/results_{case_name}_{f_oper:g}Hz"
     os.makedirs(path_data, exist_ok=True)
     file_name_aedt = f"{path_data}/{project_name}.aedt"
 
-    computation = Computation(geometry)
+    computation = Computation(geometry, f=f_oper)
     design = load_design(file_name_aedt, project_name, design_name, aedt_version, geometry, computation)
     generator = HacklGenerator_SixLambdas(design, r_stator_end, offset=offset)
 
     objective_fallback_tuple = (objective_fallback["loss"], objective_fallback["torque"], objective_fallback["ripple"], objective_fallback["voltage"])
 
     method = generator.__class__.__name__
-    output_name = f"results/results_{method}_{case_name}.npz"
+    output_name = f"results/results_{method}_{case_name}_{f_oper:g}Hz.npz"
 
     if os.path.exists(output_name):
         data = np.load(output_name)

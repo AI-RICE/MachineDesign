@@ -14,9 +14,9 @@ from machine_design.optimization import (
     analyze_results,
     plot_barriers,
     save_params,
+    joule_loss,
+    current_peak,
 )
-
-from optimization import current_peak
 
 config = load_config()
 aedt_version = config["aedt_version"]
@@ -32,6 +32,7 @@ current_half_bounds_3f = i_max_3f  # case 1, 3f
 current_half_bounds_5f_i3zero = i_max_5f  # case 2, 5f, id3=iq3=0
 current_half_bounds_5f = (4 / np.pi) * i_max_5f  # case 3, 5f, free id3 and iq3
 v_max = 510
+f_oper = 30.0  # Hz, decrease f to ensure case 1/2/3 stay inside MTPA_0 at t_target=4.0Nm
 
 for case, module_name, n_phases, current_bounds, i_max, v_max in [  # i_max and v_max are set temperally to check the code can work.
     (1, "motors.synrm_3f_60s", 3, np.array([[-current_half_bounds_3f] * 2, [current_half_bounds_3f] * 2]), i_max_3f, v_max),
@@ -46,15 +47,15 @@ for case, module_name, n_phases, current_bounds, i_max, v_max in [  # i_max and 
     harmonics_free = harmonics[: current_n // 2]
     case_name = f"{n_phases}f_case{case}"
 
-    project_name = f"SynRM_{n_phases}f_nominal"
+    project_name = f"SynRM_{n_phases}f_nominal_{f_oper:g}Hz"
     design_name = "Design01"
     path_data = os.path.join(os.getcwd(), "data")
-    path_results = f"results/results_{case_name}"
+    path_results = f"results/results_{case_name}_{f_oper:g}Hz"
     for path in [path_data, path_results]:
         os.makedirs(path, exist_ok=True)
     file_name_aedt = f"{path_data}/{project_name}.aedt"
 
-    computation = Computation(geometry)
+    computation = Computation(geometry, f=f_oper)
     design = load_design(file_name_aedt, project_name, design_name, aedt_version, geometry, computation)
     generator = HacklGenerator_SixLambdas(design, r_stator_end, offset=offset)
 
@@ -100,7 +101,7 @@ for case, module_name, n_phases, current_bounds, i_max, v_max in [  # i_max and 
         # Delete the rotor
         design.delete_rotor()
 
-        loss = (geometry.n_phases / 2) * computation.Rstat * float(np.sum(current_setpoint**2))
+        loss = joule_loss(current_setpoint, geometry.n_phases, computation.Rstat)
 
         # Potentially save the design
         if plot_design:

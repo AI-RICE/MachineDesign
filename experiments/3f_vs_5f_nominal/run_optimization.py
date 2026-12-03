@@ -1,8 +1,7 @@
 # export ANSYSEM_ROOT241=/data/AnsysEM/v241/Linux64
 
-import os
-
 import importlib
+import os
 
 import numpy as np
 import torch
@@ -21,7 +20,6 @@ from machine_design.optimization import (
     current_inequality_constraints,
     current_peak,
 )
-
 from machine_design.optimization import init_points_current as init_points
 from machine_design.optimization import objective_current as objective
 from machine_design.optimization import objective_transform_current as objective_transform

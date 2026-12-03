@@ -1,8 +1,7 @@
 # export ANSYSEM_ROOT241=/data/AnsysEM/v241/Linux64
 
-import os
-
 import importlib
+import os
 
 import numpy as np
 import pandas as pd
@@ -12,10 +11,10 @@ from machine_design.designs import load_design
 from machine_design.optimization import (
     HacklGenerator_SixLambdas,
     analyze_results,
+    current_peak,
+    joule_loss,
     plot_barriers,
     save_params,
-    joule_loss,
-    current_peak,
 )
 
 config = load_config()

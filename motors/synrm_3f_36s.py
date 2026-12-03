@@ -7,7 +7,7 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 from machine_design.designs.computation import ComputationBase
 from machine_design.designs.geometry import GeometryBase
 from machine_design.designs.rotor import RotorBase
-from machine_design.designs.stator import StatorBase
+from machine_design.designs.templates import SlotCoreStator
 from machine_design.designs.winding import WindingBase
 from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_phases_from_flux
 
@@ -31,7 +31,7 @@ class Rotor(RotorBase):
         ]
 
 
-class Stator(StatorBase):
+class Stator(SlotCoreStator):
     def set_stator_params(self):
         self.stator_params = {
             "StatorDiaGap": "79mm",
@@ -48,44 +48,6 @@ class Stator(StatorBase):
             "StatorRs": "1.5mm",
             "SetAngle": "10deg",
         }
-
-    def set_udp_par_list_stator(self):
-        self.udp_par_list_stator = [
-            ["DiaGap", "StatorDiaGap"],
-            ["DiaYoke", "StatorDiaYoke"],
-            ["Length", "0mm"],
-            ["Skew", "StatorSkew"],
-            ["Slots", "StatorSlots"],
-            ["SlotType", "StatorSlotType"],
-            ["Hs0", "StatorHs0"],
-            ["Hs01", "0mm"],
-            ["Hs1", "StatorHs1"],
-            ["Hs2", "StatorHs2"],
-            ["Bs0", "StatorBs0"],
-            ["Bs1", "StatorBs1"],
-            ["Bs2", "StatorBs2"],
-            ["Rs", "StatorRs"],
-            ["FilletType", "0"],
-            ["HalfSlot", "0"],
-            ["SegAngle", "0deg"],
-            ["LenRegion", "0mm"],
-            ["InfoCore", "0"],
-        ]
-
-    def build_stator_core(self, m2d: Maxwell2d):
-        modeler = m2d.modeler
-        assert isinstance(modeler, Modeler2D)
-
-        stator_id = modeler.create_udp(
-            dll="RMxprt/SlotCore.dll",
-            parameters=self.udp_par_list_stator,
-            library="syslib",
-            name="Stator",
-            # SolveInside="True",
-        )
-        stator_id.material_name = self.iron
-
-        return stator_id
 
 
 class Winding(WindingBase):

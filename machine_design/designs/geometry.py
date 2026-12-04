@@ -178,27 +178,3 @@ class GeometryBase(ABC):
             assignment="Region",
         )
         m2d.assign_vector_potential(assignment=id_bc_az, vector_value=0, boundary="A0")
-
-    def _create_material(
-        self,
-        m2d: Maxwell2d,
-        name: str,
-        permeability: float,
-        conductivity: float,
-        density: float,
-        coercivity: float | None = None,
-        coercivity_dir: tuple[float, float, float] = (0.0, 0.0, 0.0),
-    ):
-        # TODO: fix optional variables and move where it belongs
-        if name.lower() in m2d.materials.material_keys:
-            return m2d.materials[name]
-
-        mat = m2d.materials.add_material(name)
-        mat.permeability = permeability
-        mat.conductivity = conductivity
-        mat.mass_density = density
-
-        if coercivity is not None:
-            mat.set_magnetic_coercivity(value=coercivity, x=coercivity_dir[0], y=coercivity_dir[1], z=coercivity_dir[2])
-
-        return mat

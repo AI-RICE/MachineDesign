@@ -21,8 +21,14 @@ class Rotor(Rotor3f36s):
         check_no_reserved_variable_names({f"Rotor{k}": v for k, v in self.template_params.items()})
 
     def create_magnets(self) -> None:
-        props = dict(permeability=1.05, conductivity=0, density=7500, coercivity=900000, coercivity_dir=(1.0, 0.0, 0.0))
-        self.magnets = Magnets(material="NdFeb", props=props)
+        self.magnets = Magnets(
+            material="NdFeb",
+            permeability=1.05,
+            conductivity=0,
+            density=7500,
+            coercivity=900000,
+            coercivity_dir=(1.0, 0.0, 0.0),
+        )
 
     def set_template_params(self):
         self.template_params = {
@@ -84,6 +90,7 @@ class Rotor(Rotor3f36s):
         self.rotor_id = rotor_id
         magnets = self.magnets
         assert magnets is not None
+        magnets.create_material(m2d)
         magnets.magnet_ids = [modeler[m.name] for m in magnet_ids if m.name in modeler.object_names]
 
         for mag in magnets.magnet_ids:
@@ -112,12 +119,6 @@ class Rotor(Rotor3f36s):
 class Geometry(Geometry3f36s):
     def create_rotor(self):
         self.rotor = Rotor()
-
-    def build_model(self, m2d: Maxwell2d) -> None:
-        super().build_model(m2d)
-        magnets = self.rotor.magnets
-        assert magnets is not None
-        self._create_material(m2d, magnets.material, **magnets.props)
 
     def build_rotor(self, m2d: Maxwell2d) -> None:
         super().build_rotor(m2d)

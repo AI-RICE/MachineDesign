@@ -75,11 +75,37 @@ class RotorBase(ABC):
 
 
 class Magnets:
-    def __init__(self, material: str, props: dict) -> None:
+    def __init__(
+        self,
+        material: str,
+        permeability: float | None = None,
+        conductivity: float | None = None,
+        density: float | None = None,
+        coercivity: float | None = None,
+        coercivity_dir: tuple[float, float, float] = (1.0, 0.0, 0.0),
+    ) -> None:
         self.material = material
-        self.props = props
+        self.permeability = permeability
+        self.conductivity = conductivity
+        self.density = density
+        self.coercivity = coercivity
+        self.coercivity_dir = coercivity_dir
         self.magnet_ids = []
         self.magnet_cs_ids = []
+
+    def create_material(self, m2d: Maxwell2d) -> None:
+        if m2d.materials.checkifmaterialexists(self.material):
+            return
+
+        props = [self.permeability, self.conductivity, self.density, self.coercivity]
+        if any(value is None for value in props):
+            raise ValueError(f"Material {self.material} does not exist, give all of permeability, conductivity, density and coercivity")
+
+        mat = m2d.materials.add_material(self.material)
+        mat.permeability = self.permeability
+        mat.conductivity = self.conductivity
+        mat.mass_density = self.density
+        mat.set_magnetic_coercivity(value=self.coercivity, x=self.coercivity_dir[0], y=self.coercivity_dir[1], z=self.coercivity_dir[2])
 
     def add(self, m2d: Maxwell2d, magnet_points, segment_type=None) -> None:
         modeler = m2d.modeler
@@ -97,6 +123,8 @@ class Magnets:
 
         if magnet_points.shape[1] == 2:
             magnet_points = np.hstack((magnet_points, np.zeros((len(magnet_points), 1))))
+
+        self.create_material(m2d)
 
         points_str = [[str(y) for y in x] for x in magnet_points]
         mag_id = modeler.create_polyline(points=points_str, segment_type=segment_type, close_surface=True, cover_surface=True, name="Magnet")

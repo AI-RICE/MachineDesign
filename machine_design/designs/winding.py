@@ -36,15 +36,15 @@ class RectangleWinding(WindingBase):
 
         coil_names = []
         for i_layer in range(int(self.winding_params["WindingLayers"])):
-            coil_id = modeler.create_rectangle(
+            coil = modeler.create_rectangle(
                 origin=[f"StatorDiaGap/2+StatorHs0+StatorHs1+WindingSlotLiner+{i_layer}*((StatorHs2+StatorRs/2-2*WindingSlotLiner-(WindingLayers-1)*WindingSpaceLayers)/WindingLayers+WindingSpaceLayers)", "-(StatorBs1/2-WindingSlotLiner)", 0],
                 sizes=["(StatorHs2+StatorRs/2-2*WindingSlotLiner-(WindingLayers-1)*WindingSpaceLayers)/WindingLayers", "StatorBs1-2*WindingSlotLiner", 0],
                 name=f"Coil{i_layer}",
                 material="copper",
             )
 
-            modeler.rotate(assignment=coil_id, axis="Z", angle="360deg/StatorSlots/2")
-            coil_id.duplicate_around_axis(axis="Z", angle="360deg/StatorSlots", clones="StatorSlots/RotorPoles", create_new_objects=True)
+            modeler.rotate(assignment=coil, axis="Z", angle="360deg/StatorSlots/2")
+            coil.duplicate_around_axis(axis="Z", angle="360deg/StatorSlots", clones="StatorSlots/RotorPoles", create_new_objects=True)
             coil_names += modeler.get_objects_w_string(string_name=f"Coil{i_layer}", case_sensitive=True)
 
         self.coil_names = coil_names

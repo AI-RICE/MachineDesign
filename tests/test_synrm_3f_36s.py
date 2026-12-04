@@ -53,7 +53,7 @@ def test_stator_params(geometry):
     }
 
 
-def test_wind_params(geometry):
+def test_winding_params(geometry):
     assert geometry.winding.winding_params == {
         "WindingLayers": "1",
         "WindingParallelPaths": "1",

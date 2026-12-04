@@ -70,11 +70,11 @@ class RotorBase(ABC):
 
         # Convert them into a string format and interpolate
         points_str = [[str(y) for y in x] for x in barrier_points]
-        barrier_id = modeler.create_polyline(points=points_str, segment_type=segment_type, cover_surface=True, name="Barrier")
+        barrier = modeler.create_polyline(points=points_str, segment_type=segment_type, cover_surface=True, name="Barrier")
 
         # Remove the barrier
-        self.obj.subtract(barrier_id)
-        modeler.delete(barrier_id)
+        self.obj.subtract(barrier)
+        modeler.delete(barrier)
 
     def add_magnet(self, m2d: Maxwell2d, magnet_points, segment_type=None) -> None:
         magnets = self.magnets
@@ -142,14 +142,14 @@ class Magnets:
         self.create_material(m2d)
 
         points_str = [[str(y) for y in x] for x in magnet_points]
-        mag_id = modeler.create_polyline(points=points_str, segment_type=segment_type, close_surface=True, cover_surface=True, name="Magnet")
-        self.objects.append(mag_id)
+        magnet = modeler.create_polyline(points=points_str, segment_type=segment_type, close_surface=True, cover_surface=True, name="Magnet")
+        self.objects.append(magnet)
 
-        self.assign_cs(m2d, mag_id, cs_angle_deg)
-        mag_id.material_name = self.material
-        mag_id.solve_inside = True
-        mag_id.color = (255, 0, 0)
-        mag_id.transparency = 0.0
+        self.assign_cs(m2d, magnet, cs_angle_deg)
+        magnet.material_name = self.material
+        magnet.solve_inside = True
+        magnet.color = (255, 0, 0)
+        magnet.transparency = 0.0
 
         modeler.set_working_coordinate_system("Global")
 

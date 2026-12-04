@@ -22,6 +22,6 @@ class SlotCoreStator(StatorBase):
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
-        stator_id = modeler.create_udp(dll="RMxprt/SlotCore.dll", parameters=self.udp_par_list_stator, library="syslib", name="Stator")
-        stator_id.material_name = self.iron
-        self.obj = stator_id
+        obj = modeler.create_udp(dll="RMxprt/SlotCore.dll", parameters=self.udp_par_list_stator, library="syslib", name="Stator")
+        obj.material_name = self.iron
+        self.obj = obj

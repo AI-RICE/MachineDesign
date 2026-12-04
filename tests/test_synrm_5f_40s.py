@@ -31,7 +31,7 @@ def test_stator_params_overrides_slot_number_bs1_bs2_only(base_geometry, geometr
     assert geometry2.stator.stator_params == expected
 
 
-def test_wind_params_overrides_nc_only(base_geometry, geometry2):
+def test_winding_params_overrides_nc_only(base_geometry, geometry2):
     expected = dict(base_geometry.winding.winding_params)
     expected["WindingNc"] = "113/WindingLayers"
     assert geometry2.winding.winding_params == expected

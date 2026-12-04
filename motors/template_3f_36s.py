@@ -59,24 +59,24 @@ class Rotor(Rotor3f36s):
         for k, v in self.template_params.items():
             m2d[f"Rotor{k}"] = v
 
-        rotor_id = modeler.create_udp(dll="RMxprt/PMCore.dll", parameters=self._udp_par_list_rotor("0"), library="syslib", name="Rotor")
-        modeler.purge_history([rotor_id.name])
+        rotor = modeler.create_udp(dll="RMxprt/PMCore.dll", parameters=self._udp_par_list_rotor("0"), library="syslib", name="Rotor")
+        modeler.purge_history([rotor.name])
 
-        magnets_id = modeler.create_circle(origin=[0, 0, 0], radius="RotorDiaGap/2", is_covered=True, name="Magnet")
+        magnet_ring = modeler.create_circle(origin=[0, 0, 0], radius="RotorDiaGap/2", is_covered=True, name="Magnet")
         shaft_tmp = modeler.create_circle(origin=[0, 0, 0], radius="RotorDiaYoke/2", is_covered=True, name="ShaftTmp")
-        modeler.subtract(blank_list=[magnets_id], tool_list=[shaft_tmp], keep_originals=False)
-        modeler.subtract(blank_list=[magnets_id], tool_list=[rotor_id], keep_originals=True)
-        magnet_ids = modeler.separate_bodies(assignment=magnets_id.name) or [magnets_id]
+        modeler.subtract(blank_list=[magnet_ring], tool_list=[shaft_tmp], keep_originals=False)
+        modeler.subtract(blank_list=[magnet_ring], tool_list=[rotor], keep_originals=True)
+        magnet_parts = modeler.separate_bodies(assignment=magnet_ring.name) or [magnet_ring]
 
-        slivers = [m.name for m in magnet_ids if m.faces[0].area < 1e-3]
+        slivers = [m.name for m in magnet_parts if m.faces[0].area < 1e-3]
         if slivers:
             modeler.delete(slivers)
-        magnet_ids = [m for m in magnet_ids if m.name not in slivers]
+        magnet_parts = [m for m in magnet_parts if m.name not in slivers]
 
-        x, y, _ = magnet_ids[0].faces[0].center
+        x, y, _ = magnet_parts[0].faces[0].center
         pole_pitch = 360 / (2 * self.pole_pairs)
         delta = (pole_pitch / 2 - np.degrees(np.arctan2(y, x))) % pole_pitch
-        names = [rotor_id.name] + [m.name for m in magnet_ids]
+        names = [rotor.name] + [m.name for m in magnet_parts]
 
         if not np.isclose(delta, 0.0) and not np.isclose(delta, pole_pitch):
             modeler.rotate(assignment=names, axis="Z", angle=f"{delta}deg")
@@ -86,12 +86,12 @@ class Rotor(Rotor3f36s):
         modeler.set_working_coordinate_system("Global")
         modeler.split(assignment=names, plane="ZX", sides="PositiveOnly")
 
-        rotor_id.material_name = self.iron
-        self.obj = rotor_id
+        rotor.material_name = self.iron
+        self.obj = rotor
         magnets = self.magnets
         assert magnets is not None
         magnets.create_material(m2d)
-        magnets.objects = [modeler[m.name] for m in magnet_ids if m.name in modeler.object_names]
+        magnets.objects = [modeler[m.name] for m in magnet_parts if m.name in modeler.object_names]
 
         for mag in magnets.objects:
             mx, my, _ = mag.faces[0].center

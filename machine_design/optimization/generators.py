@@ -499,9 +499,9 @@ class MagnetGenerator(BarrierGenerator):
 
         return lb, ub
 
-    def generate_w_mins_base(self, rotor_r_min, rotor_r_max):
+    def generate_w_mins_base(self, r_min: float, r_max: float) -> np.ndarray:
         n_barriers = self.n_barriers
-        available_height = rotor_r_max - rotor_r_min
+        available_height = r_max - r_min
         gap_ratio = 0.5
         total_dap = available_height * gap_ratio
 

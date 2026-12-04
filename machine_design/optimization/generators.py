@@ -34,7 +34,6 @@ def save_params(params, file_name: str) -> None:
 
 
 class BarrierGenerator(ABC):
-    # TODO: rename offset
     def __init__(self, design: Design, r_stator_end: float, offset: None | float = None, n_curve: int = 500, n_flat: int = 20) -> None:
         self.r_max = design.geometry.rotor.rotor_r_max
         self.r_min = design.geometry.rotor.rotor_r_min
@@ -157,7 +156,6 @@ class FourStupid(BarrierGenerator):
 
         x_interp1 = np.linspace(x1[0], x1[-1], self.n_curve)
         x_interp2 = np.linspace(x2[0], x2[-1], self.n_curve)
-        # TODO: use more points for connecting?
         x_all = np.concatenate((x_interp1, x_interp2[::-1]))
         y_all = np.concatenate((f1(x_interp1), f2(x_interp2)[::-1]))
         if self.symmetric:
@@ -477,7 +475,6 @@ class MagnetGenerator(BarrierGenerator):
 
         x_interp1 = np.linspace(x1[0], x1[-1], self.n_curve)
         x_interp2 = np.linspace(x2[0], x2[-1], self.n_curve)
-        # TODO: use more points for connecting?
         x_all = np.concatenate((x_interp1, x_interp2[::-1]))
         y_all = np.concatenate((f1(x_interp1), f2(x_interp2)[::-1]))
         if self.symmetric:

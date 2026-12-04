@@ -504,7 +504,6 @@ class Design:
         self.rotor_id.subtract(barrier_id)
         modeler.delete(barrier_id)
 
-    # TODO: change the other arguments to kwargs
     def compute(self, *args, NUM_CORES: int = 1):
         m2d = self.m2d
         assert m2d.mesh is not None

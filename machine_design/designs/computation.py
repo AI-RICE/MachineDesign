@@ -140,7 +140,6 @@ class ComputationBase(ABC):
                 plot_name=v,
             )
 
-    # TODO: change the other arguments to kwargs
     def compute(self, m2d: Maxwell2d, rotor_id, *args, NUM_CORES: int = 1):
         assert m2d.mesh is not None
         assert m2d.post is not None

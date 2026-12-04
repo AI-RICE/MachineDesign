@@ -14,7 +14,7 @@ class RotorBase(ABC):
     magnets: "Magnets | None"
 
     def __init__(self) -> None:
-        self.rotor_id = None
+        self.obj = None
         self.set_rotor_params()
         check_required_params(self.rotor_params, RotorParams.__required_keys__, self)
         self.set_rot_points()
@@ -30,26 +30,26 @@ class RotorBase(ABC):
         self.magnets = None
 
     @property
-    def PolePairs(self) -> int:
+    def pole_pairs(self) -> int:
         return int(self.rotor_params["RotorPoles"]) // 2
 
     @property
-    def rotor_r_min(self) -> float:
+    def r_min(self) -> float:
         return mm_to_float(self.rotor_params["RotorDiaYoke"]) / 2
 
     @property
-    def rotor_r_max(self) -> float:
+    def r_max(self) -> float:
         return mm_to_float(self.rotor_params["RotorDiaGap"]) / 2
 
-    def build_rotor(self, m2d: Maxwell2d) -> None:
+    def build(self, m2d: Maxwell2d) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
-        rotor_id = modeler.create_polyline(points=self.rot_points, segment_type=["Arc", "Line", "Arc"], cover_surface=True, name="Rotor")
-        self.rotor_id = rotor_id
-        rotor_id.material_name = self.iron
+        obj = modeler.create_polyline(points=self.rot_points, segment_type=["Arc", "Line", "Arc"], cover_surface=True, name="Rotor")
+        self.obj = obj
+        obj.material_name = self.iron
 
-    def add_rotor_barrier(self, m2d: Maxwell2d, barrier_points, segment_type=None) -> None:
+    def add_barrier(self, m2d: Maxwell2d, barrier_points, segment_type=None) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
@@ -65,13 +65,13 @@ class RotorBase(ABC):
         barrier_id = modeler.create_polyline(points=points_str, segment_type=segment_type, cover_surface=True, name="Barrier")
 
         # Remove the barrier
-        self.rotor_id.subtract(barrier_id)
+        self.obj.subtract(barrier_id)
         modeler.delete(barrier_id)
 
-    def delete_rotor(self, m2d: Maxwell2d) -> None:
+    def delete(self, m2d: Maxwell2d) -> None:
         assert isinstance(m2d.modeler, Modeler2D)
-        m2d.modeler.delete(self.rotor_id)
-        self.rotor_id = None
+        m2d.modeler.delete(self.obj)
+        self.obj = None
 
 
 class Magnets:
@@ -90,8 +90,8 @@ class Magnets:
         self.density = density
         self.coercivity = coercivity
         self.coercivity_dir = coercivity_dir
-        self.magnet_ids = []
-        self.magnet_cs_ids = []
+        self.objects = []
+        self.coordinate_systems = []
 
     def create_material(self, m2d: Maxwell2d) -> None:
         if m2d.materials.checkifmaterialexists(self.material):
@@ -128,7 +128,7 @@ class Magnets:
 
         points_str = [[str(y) for y in x] for x in magnet_points]
         mag_id = modeler.create_polyline(points=points_str, segment_type=segment_type, close_surface=True, cover_surface=True, name="Magnet")
-        self.magnet_ids.append(mag_id)
+        self.objects.append(mag_id)
 
         self.assign_cs(m2d, mag_id, cs_angle_deg)
         mag_id.material_name = self.material
@@ -139,14 +139,14 @@ class Magnets:
         modeler.set_working_coordinate_system("Global")
 
     def delete(self, m2d: Maxwell2d) -> None:
-        if self.magnet_ids:
-            m2d.modeler.delete(self.magnet_ids)
-        self.magnet_ids = []
+        if self.objects:
+            m2d.modeler.delete(self.objects)
+        self.objects = []
 
         # Delete after the magnets, which reference them
-        for cs in self.magnet_cs_ids:
+        for cs in self.coordinate_systems:
             cs.delete()
-        self.magnet_cs_ids = []
+        self.coordinate_systems = []
 
     def _create_cs(self, m2d: Maxwell2d, name: str, angle_deg: float) -> None:
         cs = m2d.modeler.create_coordinate_system(
@@ -156,7 +156,7 @@ class Magnets:
             x_pointing=[float(np.cos(np.radians(angle_deg))), float(np.sin(np.radians(angle_deg))), 0],
             y_pointing=[float(-np.sin(np.radians(angle_deg))), float(np.cos(np.radians(angle_deg))), 0],
         )
-        self.magnet_cs_ids.append(cs)
+        self.coordinate_systems.append(cs)
 
     def assign_cs(self, m2d: Maxwell2d, magnet_name: str, angle_deg: float) -> None:
         cs_name = f"CS_{magnet_name}"

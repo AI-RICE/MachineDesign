@@ -60,7 +60,7 @@ for i in range(0, n_designs):
                 design.add_rotor_magnet(magnets[j])
 
         # Compute the torque
-        outputs = design.compute(*current_setpoint, NUM_CORES=num_cores)
+        outputs = design.compute(*current_setpoint, num_cores=num_cores)
         if outputs is None:
             TorAvg, TorRippleRms = np.nan, np.nan
         else:

@@ -24,9 +24,9 @@ class Stator(BaseStator):
 
 
 class Winding(BaseWinding):
-    def set_winds_params(self):
-        super().set_winds_params()
-        self.wind_params["WindingNc"] = "113/WindingLayers"
+    def set_winding_params(self):
+        super().set_winding_params()
+        self.winding_params["WindingNc"] = "113/WindingLayers"
         self.n_phases = 5
 
 
@@ -79,7 +79,7 @@ class Computation(ComputationBase):
         position = self.extract_expression(solutions, "Moving1.Position")
         torque = self.extract_expression(solutions, "Moving1.Torque")
 
-        theta_el = electrical_angle(position, np.deg2rad(self.InitPos), self.geometry.rotor.PolePairs, self.RotSign, degrees=False)
+        theta_el = electrical_angle(position, np.deg2rad(self.InitPos), self.geometry.rotor.pole_pairs, self.RotSign, degrees=False)
 
         flux_phases, _, current_phases, L_raw = self.extract_phase_results(solutions)
 
@@ -111,7 +111,7 @@ class Computation(ComputationBase):
         Flux_e_d3 = Flux_d3 - (Ld3d1 * I_d1 + Ld3q1 * I_q1 + Ld3 * I_d3 + Ld3q3 * I_q3)
         Flux_e_q3 = Flux_q3 - (Lq3d1 * I_d1 + Lq3q1 * I_q1 + Lq3d3 * I_d3 + Lq3 * I_q3)
 
-        # Torque_dq = self.geometry.winding.n_phases / 2 * self.geometry.rotor.PolePairs * ((Flux_d1 * I_q1 - Flux_q1 * I_d1) + 3 * (Flux_d3 * I_q3 - Flux_q3 * I_d3))
+        # Torque_dq = self.geometry.winding.n_phases / 2 * self.geometry.rotor.pole_pairs * ((Flux_d1 * I_q1 - Flux_q1 * I_d1) + 3 * (Flux_d3 * I_q3 - Flux_q3 * I_d3))
 
         out = {
             "V_d1": V_d1,

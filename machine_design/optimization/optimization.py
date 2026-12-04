@@ -25,7 +25,7 @@ def objective(Xs: Tensor, *args, **kwargs) -> Tensor:
     return torch.stack(vals, dim=0)
 
 
-def objective_single(X: Tensor, design, generator, bounds, NUM_CORES, current_setpoint: tuple[float, ...], **kwargs) -> Tensor:
+def objective_single(X: Tensor, design, generator, bounds, num_cores, current_setpoint: tuple[float, ...], **kwargs) -> Tensor:
     X = unnormalize(X, bounds)
     params = generator.X_to_params(X.numpy())
 
@@ -40,7 +40,7 @@ def objective_single(X: Tensor, design, generator, bounds, NUM_CORES, current_se
 
     # Compute the torque
     try:
-        outputs = design.compute(*current_setpoint, NUM_CORES=NUM_CORES)
+        outputs = design.compute(*current_setpoint, num_cores=num_cores)
         TorAvg, _, TorRippleRms = analyze_results(outputs["Moving1.Torque"])
     except Exception:
         TorAvg, TorRippleRms = np.nan, np.nan

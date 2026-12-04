@@ -51,7 +51,7 @@ def _load_legacy_design_class():
 
 
 def _generate_one_lambda_barriers(seed):
-    # rotor_r_min/rotor_r_max are pure-Python derived params, so a throwaway
+    # rotor.r_min/r_max are pure-Python derived params, so a throwaway
     # instance (no Ansys) is enough to size the generator.
     geometry = Geometry()
     dummy = LiveDesign(m2d=None, geometry=geometry, computation=Computation(geometry))
@@ -88,7 +88,7 @@ def _create_design(design_cls, project_name, file_name, extra_args=()):
 
 def _compute_torque(design, barriers, add_rotor, setpoint=current_setpoint):
     add_rotor(design, barriers)
-    torque = design.compute(*setpoint, NUM_CORES=NUM_CORES)
+    torque = design.compute(*setpoint, num_cores=NUM_CORES)
     design.delete_rotor()
     return torque
 

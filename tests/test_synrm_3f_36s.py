@@ -28,7 +28,7 @@ def test_iron(geometry):
 
 
 def test_rotor_params(geometry):
-    assert geometry.rotor.PolePairs == 2
+    assert geometry.rotor.pole_pairs == 2
     assert geometry.rotor.rotor_params == {
         "RotorDiaGap": "78.55mm",
         "RotorDiaYoke": "25mm",
@@ -54,7 +54,7 @@ def test_stator_params(geometry):
 
 
 def test_wind_params(geometry):
-    assert geometry.winding.wind_params == {
+    assert geometry.winding.winding_params == {
         "WindingLayers": "1",
         "WindingParallelPaths": "1",
         "WindingCoilPitch": "9",
@@ -92,8 +92,8 @@ def test_rot_points(geometry):
 
 
 def test_derived_params(geometry):
-    assert geometry.rotor.rotor_r_min == pytest.approx(12.5)
-    assert geometry.rotor.rotor_r_max == pytest.approx(39.5 - 0.225)
+    assert geometry.rotor.r_min == pytest.approx(12.5)
+    assert geometry.rotor.r_max == pytest.approx(39.5 - 0.225)
 
 
 def test_solution_expressions_is_a_list_ending_in_torque(computation):
@@ -159,7 +159,7 @@ def test_extract_results_converts_units(computation):
     solutions = SimpleNamespace(data_real=data_real, primary_sweep_values=[0.0, 1.0])
     out = computation.extract_results(solutions)
 
-    theta_el = (np.full(2, 7.0) - np.deg2rad(computation.InitPos)) * computation.geometry.rotor.PolePairs
+    theta_el = (np.full(2, 7.0) - np.deg2rad(computation.InitPos)) * computation.geometry.rotor.pole_pairs
     current_phases = np.stack([np.full(2, i + 1.0) for i in range(3)], axis=-1)
     expected_I_d, _ = to_dq(current_phases, theta_el, harmonic=1)
 

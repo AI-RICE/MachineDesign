@@ -49,9 +49,9 @@ class Stator(SlotCoreStator):
 
 
 class Winding(RectangleWinding):
-    def set_winds_params(self):
+    def set_winding_params(self):
         self.n_phases = 3
-        self.wind_params = {
+        self.winding_params = {
             "WindingLayers": "1",
             "WindingParallelPaths": "1",
             "WindingCoilPitch": "9",  # coil pitch in slots
@@ -113,7 +113,7 @@ class Computation(ComputationBase):
         position = self.extract_expression(solutions, "Moving1.Position")
         torque = self.extract_expression(solutions, "Moving1.Torque")
 
-        theta_el = (position - np.deg2rad(self.InitPos)) * self.geometry.rotor.PolePairs
+        theta_el = (position - np.deg2rad(self.InitPos)) * self.geometry.rotor.pole_pairs
 
         flux_phases, _, current_phases, L_raw = self.extract_phase_results(solutions)
 

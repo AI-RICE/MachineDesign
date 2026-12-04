@@ -35,8 +35,8 @@ def save_params(params, file_name: str) -> None:
 
 class BarrierGenerator(ABC):
     def __init__(self, design: Design, r_stator_end: float, offset: None | float = None, n_curve: int = 500, n_flat: int = 20) -> None:
-        self.r_max = design.geometry.rotor.rotor_r_max
-        self.r_min = design.geometry.rotor.rotor_r_min
+        self.r_max = design.geometry.rotor.r_max
+        self.r_min = design.geometry.rotor.r_min
         self.R = self.r_max - r_stator_end
         self.offset = offset
         self.n_curve = n_curve
@@ -434,7 +434,7 @@ class MagnetGenerator(BarrierGenerator):
         self.der2 = der2
         self.symmetric = symmetric
         self.n_barriers = kwargs.get("n_barriers", 1)
-        self.sector_angle = np.pi / design.geometry.rotor.PolePairs
+        self.sector_angle = np.pi / design.geometry.rotor.pole_pairs
         self.min_bridge = min_bridge
         super().__init__(design, r_stator_end, **kwargs)
 
@@ -618,7 +618,7 @@ class MagnetGenerator(BarrierGenerator):
 class RectMagnetGenerator(BarrierGenerator):
     def __init__(self, design, r_stator_end, center=None, spread=0.1, **kwargs):
         super().__init__(design, r_stator_end, **kwargs)
-        self.half_pole_angle = 180 / (2 * design.geometry.rotor.PolePairs)
+        self.half_pole_angle = 180 / (2 * design.geometry.rotor.pole_pairs)
         self.rotation = 90 - self.half_pole_angle
         self.center = None if center is None else np.asarray(center, dtype=float)
         self.spread = spread

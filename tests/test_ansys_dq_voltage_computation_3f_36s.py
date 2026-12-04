@@ -34,7 +34,7 @@ current_setpoint = (1.5, 1.5)
 
 
 def _generate_one_lambda_barriers(seed):
-    # rotor_r_min/rotor_r_max are pure-Python derived params, so a throwaway
+    # rotor.r_min/r_max are pure-Python derived params, so a throwaway
     # instance (no Ansys) is enough to size the generator.
     geometry = Geometry()
     dummy = LiveDesign(m2d=None, geometry=geometry, computation=Computation(geometry))
@@ -81,7 +81,7 @@ def _compute_at(f, barriers, tmp_path):
     design = _create_design(LiveDesign, f"verifySpeedIndependence_f{f:g}", str(tmp_path / f"f{f:g}.aedt"), extra_args=(geometry, computation))
     _add_rotor(design, barriers)
 
-    out = design.compute(*current_setpoint, NUM_CORES=NUM_CORES)
+    out = design.compute(*current_setpoint, num_cores=NUM_CORES)
     design.delete_rotor()
     out["_solutions"] = computation.solutions
     out["_computation"] = computation

@@ -43,7 +43,7 @@ class ComputationBase(ABC):
 
     def set_common_oper_params(self) -> None:
         self.w = 2 * np.pi * self.f
-        RotSpeed = 60 * self.f / self.geometry.rotor.PolePairs  # [rpm]
+        RotSpeed = 60 * self.f / self.geometry.rotor.pole_pairs  # [rpm]
         self.oper_params["w"] = f"{self.w}Hz"
         self.oper_params["RotSpeed"] = f"{RotSpeed}rpm"
         self.oper_params["PointPer"] = "101"  # number of time points per period
@@ -52,8 +52,8 @@ class ComputationBase(ABC):
     def set_initpos(self) -> None:
         g = self.geometry
         Q = int(g.stator.stator_params["StatorSlots"])
-        layout = compute_winding_layout(g.winding.n_phases, Q, g.rotor.PolePairs, coil_pitch=int(g.winding.wind_params["WindingCoilPitch"]), layers=int(g.winding.wind_params["WindingLayers"]))
-        self.InitPos = (layout.phase_a_axis - 180) / g.rotor.PolePairs
+        layout = compute_winding_layout(g.winding.n_phases, Q, g.rotor.pole_pairs, coil_pitch=int(g.winding.winding_params["WindingCoilPitch"]), layers=int(g.winding.winding_params["WindingLayers"]))
+        self.InitPos = (layout.phase_a_axis - 180) / g.rotor.pole_pairs
         self.oper_params["InitPos"] = f"{self.InitPos}deg"
 
     def set_solution_expressions(self):
@@ -80,9 +80,9 @@ class ComputationBase(ABC):
     def assign_phase_windings(self, m2d: Maxwell2d, phase_currents: list) -> None:
         g = self.geometry
         Q = int(g.stator.stator_params["StatorSlots"])
-        n = Q // (2 * g.rotor.PolePairs)
-        layers = int(g.winding.wind_params["WindingLayers"])
-        layout = compute_winding_layout(g.winding.n_phases, Q, g.rotor.PolePairs, coil_pitch=int(g.winding.wind_params["WindingCoilPitch"]), layers=layers)
+        n = Q // (2 * g.rotor.pole_pairs)
+        layers = int(g.winding.winding_params["WindingLayers"])
+        layout = compute_winding_layout(g.winding.n_phases, Q, g.rotor.pole_pairs, coil_pitch=int(g.winding.winding_params["WindingCoilPitch"]), layers=layers)
         layer_coils = [[f"Coil{i_layer}" if k == 0 else f"Coil{i_layer}_{k}" for k in range(n)] for i_layer in range(layers)]
         coil_objects = layer_coils[0]
         coil_objects_back = layer_coils[1] if layers == 2 else None
@@ -140,12 +140,12 @@ class ComputationBase(ABC):
                 plot_name=v,
             )
 
-    def compute(self, m2d: Maxwell2d, rotor_id, *args, NUM_CORES: int = 1):
+    def compute(self, m2d: Maxwell2d, rotor_obj, *args, num_cores: int = 1):
         assert m2d.mesh is not None
         assert m2d.post is not None
 
         self.rotor_mesh = m2d.mesh.assign_length_mesh(
-            assignment=rotor_id,
+            assignment=rotor_obj,
             inside_selection=True,
             maximum_length=3,
             maximum_elements=None,
@@ -157,7 +157,7 @@ class ComputationBase(ABC):
         self.set_variables(m2d, *args)
 
         # Analyze
-        m2d.analyze_setup(self.setup_name, use_auto_settings=False, cores=NUM_CORES)
+        m2d.analyze_setup(self.setup_name, use_auto_settings=False, cores=num_cores)
 
         solutions = m2d.post.get_solution_data(expressions=self.solution_expressions, primary_sweep_variable="Time")
         try:

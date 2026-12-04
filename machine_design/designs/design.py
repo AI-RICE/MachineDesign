@@ -38,7 +38,7 @@ class Design:
         self.geometry.build_rotor(self.m2d)
 
     def add_rotor_barrier(self, barrier_points, segment_type=None) -> None:
-        self.geometry.rotor.add_rotor_barrier(self.m2d, barrier_points, segment_type)
+        self.geometry.rotor.add_barrier(self.m2d, barrier_points, segment_type)
 
     def add_rotor_magnet(self, magnet_points, segment_type=None) -> None:
         magnets = self.geometry.rotor.magnets
@@ -47,12 +47,12 @@ class Design:
 
     def delete_rotor(self) -> None:
         self.computation.delete_rotor_mesh()
-        self.geometry.rotor.delete_rotor(self.m2d)
+        self.geometry.rotor.delete(self.m2d)
         if self.geometry.rotor.magnets is not None:
             self.geometry.rotor.magnets.delete(self.m2d)
 
-    def compute(self, *args, NUM_CORES: int = 1):
-        return self.computation.compute(self.m2d, self.geometry.rotor.rotor_id, *args, NUM_CORES=NUM_CORES)
+    def compute(self, *args, num_cores: int = 1):
+        return self.computation.compute(self.m2d, self.geometry.rotor.obj, *args, num_cores=num_cores)
 
     def save_design(self, file_name: str, **kwargs) -> None:
         show = kwargs.pop("show", False)

@@ -23,9 +23,9 @@ class Stator(BaseStator):
 
 
 class Winding(BaseWinding):
-    def set_winds_params(self):
-        super().set_winds_params()
-        self.wind_params["WindingCoilPitch"] = "15"
+    def set_winding_params(self):
+        super().set_winding_params()
+        self.winding_params["WindingCoilPitch"] = "15"
 
 
 class Geometry(BaseGeometry):

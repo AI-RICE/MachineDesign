@@ -52,7 +52,7 @@ class Rotor(Rotor3f36s):
             ["InfoCore", info_core],
         ]
 
-    def build_rotor(self, m2d: Maxwell2d) -> None:
+    def build(self, m2d: Maxwell2d) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
@@ -74,7 +74,7 @@ class Rotor(Rotor3f36s):
         magnet_ids = [m for m in magnet_ids if m.name not in slivers]
 
         x, y, _ = magnet_ids[0].faces[0].center
-        pole_pitch = 360 / (2 * self.PolePairs)
+        pole_pitch = 360 / (2 * self.pole_pairs)
         delta = (pole_pitch / 2 - np.degrees(np.arctan2(y, x))) % pole_pitch
         names = [rotor_id.name] + [m.name for m in magnet_ids]
 
@@ -87,13 +87,13 @@ class Rotor(Rotor3f36s):
         modeler.split(assignment=names, plane="ZX", sides="PositiveOnly")
 
         rotor_id.material_name = self.iron
-        self.rotor_id = rotor_id
+        self.obj = rotor_id
         magnets = self.magnets
         assert magnets is not None
         magnets.create_material(m2d)
-        magnets.magnet_ids = [modeler[m.name] for m in magnet_ids if m.name in modeler.object_names]
+        magnets.objects = [modeler[m.name] for m in magnet_ids if m.name in modeler.object_names]
 
-        for mag in magnets.magnet_ids:
+        for mag in magnets.objects:
             mx, my, _ = mag.faces[0].center
             magnets.assign_cs(m2d, mag.name, float(np.degrees(np.arctan2(my, mx))))
             mag.material_name = magnets.material
@@ -105,15 +105,15 @@ class Rotor(Rotor3f36s):
 
     def read_magnet_points(self) -> np.ndarray:
         assert self.magnets is not None
-        assert len(self.magnets.magnet_ids) == 1
-        pts = np.array([v.position[:2] for v in self.magnets.magnet_ids[0].vertices], dtype=float)
+        assert len(self.magnets.objects) == 1
+        pts = np.array([v.position[:2] for v in self.magnets.objects[0].vertices], dtype=float)
         center = pts.mean(axis=0)
         order = np.argsort(np.arctan2(pts[:, 1] - center[1], pts[:, 0] - center[0]))
         return pts[order]
 
     def read_magnet_rectangle(self) -> np.ndarray:
         pts = self.read_magnet_points()
-        x_local, y_local = rotate(pts[:, 0], pts[:, 1], 90 - 180 / (2 * self.PolePairs))
+        x_local, y_local = rotate(pts[:, 0], pts[:, 1], 90 - 180 / (2 * self.pole_pairs))
         return np.array([np.min(y_local), np.ptp(y_local), np.ptp(x_local)])
 
 class Geometry(Geometry3f36s):

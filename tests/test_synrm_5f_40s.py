@@ -32,9 +32,9 @@ def test_stator_params_overrides_slot_number_bs1_bs2_only(base_geometry, geometr
 
 
 def test_wind_params_overrides_nc_only(base_geometry, geometry2):
-    expected = dict(base_geometry.winding.wind_params)
+    expected = dict(base_geometry.winding.winding_params)
     expected["WindingNc"] = "113/WindingLayers"
-    assert geometry2.winding.wind_params == expected
+    assert geometry2.winding.winding_params == expected
 
 
 def test_oper_params_fully_replaced(computation2):
@@ -56,8 +56,8 @@ def test_oper_params_fully_replaced(computation2):
 
 
 def test_derived_params_are_set(geometry2):
-    assert hasattr(geometry2.rotor, "rotor_r_min")
-    assert hasattr(geometry2.rotor, "rotor_r_max")
+    assert hasattr(geometry2.rotor, "r_min")
+    assert hasattr(geometry2.rotor, "r_max")
 
 
 def test_solution_expressions_is_a_list_ending_in_torque(computation2):
@@ -94,7 +94,7 @@ def test_extract_results_converts_units(computation2):
     solutions = SimpleNamespace(data_real=data_real, primary_sweep_values=[0.0, 1.0])
     out = computation2.extract_results(solutions)
 
-    theta_el = electrical_angle(np.full(2, 7.0), np.deg2rad(computation2.InitPos), computation2.geometry.rotor.PolePairs, computation2.RotSign, degrees=False)
+    theta_el = electrical_angle(np.full(2, 7.0), np.deg2rad(computation2.InitPos), computation2.geometry.rotor.pole_pairs, computation2.RotSign, degrees=False)
     current_phases = np.stack([np.full(2, i + 1.0) for i in range(5)], axis=-1)
     expected_I_d1, _ = to_dq(current_phases, theta_el, harmonic=1)
 

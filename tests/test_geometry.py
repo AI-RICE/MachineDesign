@@ -22,12 +22,13 @@ class _DummyStator(StatorBase):
 
 
 class _DummyWinding(WindingBase):
+    n_phases = 3
+
     def __init__(self, params):
         self._params = params
         super().__init__()
 
     def set_winding_params(self):
-        self.n_phases = 3
         self.winding_params = self._params
 
     def build(self, m2d):

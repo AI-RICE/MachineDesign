@@ -24,10 +24,11 @@ class Stator(BaseStator):
 
 
 class Winding(BaseWinding):
+    n_phases = 5
+
     def set_winding_params(self):
         super().set_winding_params()
         self.winding_params["WindingNc"] = "113/WindingLayers"
-        self.n_phases = 5
 
 
 class Geometry(BaseGeometry):

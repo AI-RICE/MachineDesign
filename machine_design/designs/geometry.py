@@ -80,6 +80,9 @@ class GeometryBase(ABC):
             raise RuntimeError("Rotor already built, call Design.delete_rotor first")
         self.rotor.build(m2d)
 
+    def delete_rotor(self, m2d: Maxwell2d) -> None:
+        self.rotor.delete(m2d)
+
     def _set_appearance(self, obj, color, transparency: float) -> None:
         obj.color = color
         obj.transparency = transparency

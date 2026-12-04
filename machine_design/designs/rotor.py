@@ -24,7 +24,14 @@ class RotorBase(ABC):
     def set_rotor_params(self): ...
 
     def set_rot_points(self) -> None:
-        self.rot_points = []
+        self.rot_points = [
+            ["RotorDiaYoke/2*cos(360deg/SymmetryFactor)", "RotorDiaYoke/2*sin(360deg/SymmetryFactor)", "0mm"],
+            ["RotorDiaYoke/2*cos(360deg/(2*SymmetryFactor))", "RotorDiaYoke/2*sin(360deg/(2*SymmetryFactor))", "0mm"],
+            ["RotorDiaYoke/2", "0mm", "0mm"],
+            ["RotorDiaGap/2", "0mm", "0mm"],
+            ["(RotorDiaGap/2)*cos(360deg/(2*SymmetryFactor))", "(RotorDiaGap/2)*sin(360deg/(2*SymmetryFactor))", "0mm"],
+            ["(RotorDiaGap/2)*cos(360deg/SymmetryFactor)", "(RotorDiaGap/2)*sin(360deg/SymmetryFactor)", "0mm"],
+        ]
 
     def create_magnets(self) -> None:
         self.magnets = None
@@ -68,10 +75,17 @@ class RotorBase(ABC):
         self.obj.subtract(barrier_id)
         modeler.delete(barrier_id)
 
+    def add_magnet(self, m2d: Maxwell2d, magnet_points, segment_type=None) -> None:
+        magnets = self.magnets
+        assert magnets is not None, f"{type(self).__name__} has no magnets"
+        magnets.add(m2d, magnet_points, segment_type=segment_type)
+
     def delete(self, m2d: Maxwell2d) -> None:
         assert isinstance(m2d.modeler, Modeler2D)
         m2d.modeler.delete(self.obj)
         self.obj = None
+        if self.magnets is not None:
+            self.magnets.delete(m2d)
 
 
 class Magnets:

@@ -19,16 +19,6 @@ class Rotor(RotorBase):
             "RotorPoles": "4",
         }
 
-    def set_rot_points(self):
-        self.rot_points = [
-            ["RotorDiaYoke/2*cos(360deg/SymmetryFactor)", "RotorDiaYoke/2*sin(360deg/SymmetryFactor)", "0mm"],
-            ["RotorDiaYoke/2*cos(360deg/(2*SymmetryFactor))", "RotorDiaYoke/2*sin(360deg/(2*SymmetryFactor))", "0mm"],
-            ["RotorDiaYoke/2", "0mm", "0mm"],
-            ["RotorDiaGap/2", "0mm", "0mm"],
-            ["(RotorDiaGap/2)*cos(360deg/(2*SymmetryFactor))", "(RotorDiaGap/2)*sin(360deg/(2*SymmetryFactor))", "0mm"],
-            ["(RotorDiaGap/2)*cos(360deg/SymmetryFactor)", "(RotorDiaGap/2)*sin(360deg/SymmetryFactor)", "0mm"],
-        ]
-
 
 class Stator(SlotCoreStator):
     def set_stator_params(self):
@@ -49,8 +39,9 @@ class Stator(SlotCoreStator):
 
 
 class Winding(RectangleWinding):
+    n_phases = 3
+
     def set_winding_params(self):
-        self.n_phases = 3
         self.winding_params = {
             "WindingLayers": "1",
             "WindingParallelPaths": "1",

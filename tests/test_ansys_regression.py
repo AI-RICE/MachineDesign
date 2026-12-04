@@ -88,7 +88,10 @@ def _create_design(design_cls, project_name, file_name, extra_args=()):
 
 def _compute_torque(design, barriers, add_rotor, setpoint=current_setpoint):
     add_rotor(design, barriers)
-    torque = design.compute(*setpoint, num_cores=NUM_CORES)
+    if isinstance(design, LiveDesign):
+        torque = design.compute(*setpoint, num_cores=NUM_CORES)
+    else:
+        torque = design.compute(*setpoint, NUM_CORES=NUM_CORES)
     design.delete_rotor()
     return torque
 

@@ -240,8 +240,8 @@ def assign_slot_currents_to_aedt(  # for second layer, use layout.phase_back, an
     layout: WindingLayout,
     phase_currents: dict[str, str],
     coil_objects_back=None,
-    turns_var: str = "Nc",
-    parallel_paths_var: str = "ParallelPaths",
+    turns_var: str = "WindingNc",
+    parallel_paths_var: str = "WindingParallelPaths",
 ) -> dict[str, str]:
     """Assign AEDT coils and windings from a WindingLayout.
 

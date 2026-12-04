@@ -2,220 +2,110 @@
 
 import numpy as np
 from ansys.aedt.core import Maxwell2d
-from ansys.aedt.core.modeler.modeler_2d import Modeler2D
+from ansys.aedt.core.visualization.post.solution_data import SolutionData
 
 from machine_design.designs.computation import ComputationBase
 from machine_design.designs.geometry import GeometryBase
-from machine_design.generic.transforms import to_dq, voltage_from_flux, voltage_phases_from_flux
+from machine_design.designs.rotor import RotorBase
+from machine_design.designs.templates import SlotCoreStator
+from machine_design.designs.winding import RectangleWinding
+from machine_design.generic.transforms import inductance_rows_to_dq, to_dq, voltage_from_flux, voltage_phases_from_flux
+
+
+class Rotor(RotorBase):
+    def set_params(self) -> None:
+        self.params = {
+            "RotorDiaGap": "78.55mm",
+            "RotorDiaYoke": "25mm",
+            "RotorPoles": "4",
+        }
+
+
+class Stator(SlotCoreStator):
+    def set_params(self) -> None:
+        self.params = {
+            "StatorDiaGap": "79mm",
+            "StatorDiaYoke": "125mm",
+            "StatorSlots": "36",
+            "StatorSlotType": "3",
+            "StatorSkew": "0deg",
+            "StatorHs0": "0.95mm",
+            "StatorHs1": "0.31mm",
+            "StatorHs2": "8.24mm",
+            "StatorBs0": "2.2mm",
+            "StatorBs1": "3.37mm",
+            "StatorBs2": "4.8mm",
+            "StatorRs": "1.5mm",
+        }
+
+
+class Winding(RectangleWinding):
+    n_phases = 3
+
+    def set_params(self) -> None:
+        self.params = {
+            "WindingLayers": "1",
+            "WindingParallelPaths": "1",
+            "WindingCoilPitch": "9",  # coil pitch in slots
+            "WindingSlotLiner": "0.3mm",
+            "WindingSpaceLayers": "0.2mm",
+            "WindingNc": "68/WindingLayers",  # turns per coil
+        }
 
 
 class Geometry(GeometryBase):
-    def set_iron(self):
-        self.Fe = "Cogent Power - M350-50A, B-H at 50Hz"
+    def create_rotor(self) -> None:
+        self.rotor = Rotor()
 
-    def set_geom_params(self):
-        self.geom_params = {
-            "DiaStatorGap": "79mm",
-            "DiaStatorYoke": "125mm",
-            "Airgap": "0.225mm",
-            "SlotNumber": "36",
-            "SlotType": "3",
-            "DiaShaft": "25mm",
-            "StackLength": "85mm",
-        }
+    def create_stator(self) -> None:
+        self.stator = Stator()
 
-    def set_slot_params(self):
-        self.slot_params = {
-            "Hs0": "0.95mm",
-            "Hs1": "0.31mm",
-            "Hs2": "8.24mm",
-            "Bs0": "2.2mm",
-            "Bs1": "3.37mm",
-            "Bs2": "4.8mm",
-            "Rs": "1.5mm",
-            "SetAngle": "10deg",
-        }
+    def create_winding(self) -> None:
+        self.winding = Winding()
 
-    def set_winds_params(self):
-        self.wind_params = {
-            "Layers": "1",
-            "ParallelPaths": "1",
-            "CoilPitch": "9",  # coil pitch in slots
-            "SlotLiner": "0.3mm",
-            "SpaceLayers": "0.2mm",
-            "Nc": "68/Layers",  # turns per coil
-        }
-
-    def set_mod_params(self):
-        self.PolePairs = 2
-        self.n_phases = 3
+    def set_mod_params(self) -> None:
         self.mod_params = {
-            "Poles": f"2*{self.PolePairs}",
+            "StackLength": "85mm",
             "ModelLength": "85mm",
-            "SymmetryFactor": "Poles",
-            "StatorSkewAngle": "0deg",
+            "SymmetryFactor": "RotorPoles",
         }
-
-    def set_rot_points(self):
-        self.rot_points = [
-            ["DiaShaft/2*cos(360deg/SymmetryFactor)", "DiaShaft/2*sin(360deg/SymmetryFactor)", "0mm"],
-            ["DiaShaft/2*cos(360deg/(2*SymmetryFactor))", "DiaShaft/2*sin(360deg/(2*SymmetryFactor))", "0mm"],
-            ["DiaShaft/2", "0mm", "0mm"],
-            ["DiaStatorGap/2-Airgap", "0mm", "0mm"],
-            ["(DiaStatorGap/2-Airgap)*cos(360deg/(2*SymmetryFactor))", "(DiaStatorGap/2-Airgap)*sin(360deg/(2*SymmetryFactor))", "0mm"],
-            ["(DiaStatorGap/2-Airgap)*cos(360deg/SymmetryFactor)", "(DiaStatorGap/2-Airgap)*sin(360deg/SymmetryFactor)", "0mm"],
-        ]
-
-    def set_derived_params(self):
-        self.rotor_r_min = self.mm_to_str("geom_params", "DiaShaft") / 2
-        self.rotor_r_max = self.mm_to_str("geom_params", "DiaStatorGap") / 2 - self.mm_to_str("geom_params", "Airgap")
-
-    def set_udp_par_list_stator(self):
-        self.udp_par_list_stator = [
-            ["DiaGap", "DiaStatorGap"],
-            ["DiaYoke", "DiaStatorYoke"],
-            ["Length", "0mm"],
-            ["Skew", "0deg"],
-            ["Slots", "SlotNumber"],
-            ["SlotType", "SlotType"],
-            ["Hs0", "Hs0"],
-            ["Hs01", "0mm"],
-            ["Hs1", "Hs1"],
-            ["Hs2", "Hs2"],
-            ["Bs0", "Bs0"],
-            ["Bs1", "Bs1"],
-            ["Bs2", "Bs2"],
-            ["Rs", "Rs"],
-            ["FilletType", "0"],
-            ["HalfSlot", "0"],
-            ["SegAngle", "0deg"],
-            ["LenRegion", "0mm"],
-            ["InfoCore", "0"],
-        ]
-
-    def build_stator(self, m2d: Maxwell2d) -> None:
-        self._push_stator_variables(m2d)
-        shaft_id, region_id, band_id = self._build_vacuum_regions(m2d)
-        self._assign_rotor_motion(m2d)
-        stator_id = self._build_stator_core(m2d)
-        id_coils = self._build_stator_coils(m2d)
-        self._split_for_symmetry(m2d, [stator_id, shaft_id, region_id, band_id])
-        self._assign_boundary_conditions(m2d)
-        self._assign_stator_mesh(m2d, stator_id, id_coils)
-
-        # core loss
-        m2d.set_core_losses("Stator", core_loss_on_field=False)
-
-        self.stator_id = stator_id
-        self.shaft_id = shaft_id
-        self.region_id = region_id
-        self.band_id = band_id
-        self.id_coils = id_coils
-
-    def _assign_rotor_motion(self, m2d: Maxwell2d) -> None:
-        m2d.assign_rotate_motion(
-            assignment="Band",
-            coordinate_system="Global",
-            axis="Z",
-            positive_movement=True,
-            start_position="InitPos",
-            angular_velocity="RotSpeed",
-            has_rotation_limits=False,
-        )
-
-    def _build_stator_core(self, m2d: Maxwell2d):
-        modeler = m2d.modeler
-        assert isinstance(modeler, Modeler2D)
-
-        stator_id = modeler.create_udp(
-            dll="RMxprt/SlotCore.dll",
-            parameters=self.udp_par_list_stator,
-            library="syslib",
-            name="Stator",
-            # SolveInside="True",
-        )
-        stator_id.material_name = self.Fe
-
-        return stator_id
-
-    def _build_stator_coils(self, m2d: Maxwell2d):
-        modeler = m2d.modeler
-        assert isinstance(modeler, Modeler2D)
-
-        id_coils = []
-        for i_layer in range(int(self.wind_params["Layers"])):
-            coil_id = modeler.create_rectangle(
-                origin=[f"DiaStatorGap/2+Hs0+Hs1+SlotLiner+{i_layer}*((Hs2+Rs/2-2*SlotLiner-(Layers-1)*SpaceLayers)/Layers+SpaceLayers)", "-(Bs1/2-SlotLiner)", 0],
-                sizes=["(Hs2+Rs/2-2*SlotLiner-(Layers-1)*SpaceLayers)/Layers", "Bs1-2*SlotLiner", 0],
-                name=f"Coil{i_layer}",
-                material="copper",
-            )
-
-            modeler.rotate(assignment=coil_id, axis="Z", angle="360deg/SlotNumber/2")
-            coil_id.duplicate_around_axis(axis="Z", angle="360deg/SlotNumber", clones="SlotNumber/Poles", create_new_objects=True)
-            id_coils += modeler.get_objects_w_string(string_name=f"Coil{i_layer}", case_sensitive=True)
-
-        return id_coils
-
-    def _assign_stator_mesh(self, m2d: Maxwell2d, stator_id, id_coils) -> None:
-        m2d.mesh.assign_length_mesh(
-            assignment=id_coils,
-            inside_selection=True,
-            maximum_length=3,
-            maximum_elements=None,
-            name="coils",
-        )
-        m2d.mesh.assign_length_mesh(
-            assignment=stator_id,
-            inside_selection=True,
-            maximum_length=3,
-            maximum_elements=None,
-            name="stator",
-        )
 
 
 class Computation(ComputationBase):
-    def set_oper_params(self):
-        f = self.f  # [Hz]
-        RotSpeed = 60 * f / self.geometry.PolePairs  # [rpm]
-        w = 2 * np.pi * f
+    def set_oper_params(self) -> None:
         self.Rstat = 11.4
         self.Lew = 0.0
-        self.w = w
         self.oper_params = {
             "Id": "0.0A",
             "Iq": "0.0A",
             "epsI": "atan2(Iq,Id)",  # current angle
             "Im": "sqrt(Id^2+Iq^2)",
-            "w": f"{w}Hz",
-            "RotSpeed": f"{RotSpeed}rpm",
             "Nper": "1/6",  # number of included periods
-            "PointPer": "101",  # number of time points per period
         }
-        self.set_initpos()
+        self.set_common_oper_params()
 
     def assign_stator_coils(self, m2d: Maxwell2d) -> None:
         # Excitations
-        m = self.geometry.n_phases
+        m = self.geometry.winding.n_phases
         phase_currents = [f"Im * cos(w*Time-{360 * k / m}deg+epsI)" for k in range(m)]
         self.assign_phase_windings(m2d, phase_currents)
 
     def inductance_computation(self, m2d: Maxwell2d) -> None:
         m2d.change_inductance_computation(compute_transient_inductance=True, incremental_matrix=False)
 
-    def set_variables(self, m2d: Maxwell2d, Id, Iq):
+    def set_variables(self, m2d: Maxwell2d, Id: float, Iq: float) -> None:
         self.Id, self.Iq = Id, Iq
         m2d.variable_manager["Id"] = f"{Id}A"
         m2d.variable_manager["Iq"] = f"{Iq}A"
 
-    def extract_results(self, solutions):
+    def extract_results(self, solutions: SolutionData) -> dict[str, np.ndarray]:
         # SI units
         # Ansys raw field vars: Moving1.Position, Moving1.Torque, flux_phases, vind_phases, current_phases, L_raw
         # Computed with Python: theta_el, Flux_d/q, I_d/q, V_d/q, L_d/q, Irms
         position = self.extract_expression(solutions, "Moving1.Position")
         torque = self.extract_expression(solutions, "Moving1.Torque")
 
-        theta_el = (position - np.deg2rad(self.InitPos)) * self.geometry.PolePairs
+        theta_el = (position - np.deg2rad(self.InitPos)) * self.geometry.rotor.pole_pairs
 
         flux_phases, _, current_phases, L_raw = self.extract_phase_results(solutions)
 
@@ -227,14 +117,9 @@ class Computation(ComputationBase):
 
         V_phases = voltage_phases_from_flux(flux_phases, current_phases, theta_el, self.Rstat, self.w, self.Lew)
 
-        L_d_row = np.zeros((len(position), self.geometry.n_phases))
-        L_q_row = np.zeros((len(position), self.geometry.n_phases))
-        for i, L_row in enumerate(L_raw):
-            L_d_row[:, i], L_q_row[:, i] = (v * m for v, m in zip(to_dq(L_row, theta_el, harmonic=1), (self.geometry.n_phases / 2, -self.geometry.n_phases / 2)))
-
+        L_d_row, L_q_row = inductance_rows_to_dq(L_raw, theta_el, harmonic=1, n_phases=self.geometry.winding.n_phases)
         L_d, _ = to_dq(L_d_row, theta_el, harmonic=1)
-        _, L_q_raw = to_dq(L_q_row, theta_el, harmonic=1)
-        L_q = -L_q_raw
+        _, L_q = to_dq(L_q_row, theta_el, harmonic=1)
 
         Irms = np.sqrt(I_d**2 + I_q**2) / np.sqrt(2)
 

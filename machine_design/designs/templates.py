@@ -15,13 +15,13 @@ def template_parameters(names: tuple[str, ...], prefix: str, values: dict[str, s
 
 
 class SlotCoreStator(StatorBase):
-    def set_udp_par_list_stator(self) -> None:
-        self.udp_par_list_stator = template_parameters(SLOT_CORE_PARAMS, "Stator", SLOT_CORE_FIXED)
+    def set_udp_par_list(self) -> None:
+        self.udp_par_list = template_parameters(SLOT_CORE_PARAMS, "Stator", SLOT_CORE_FIXED)
 
     def build(self, m2d: Maxwell2d) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
-        obj = modeler.create_udp(dll="RMxprt/SlotCore.dll", parameters=self.udp_par_list_stator, library="syslib", name="Stator")
+        obj = modeler.create_udp(dll="RMxprt/SlotCore.dll", parameters=self.udp_par_list, library="syslib", name="Stator")
         obj.material_name = self.iron
         self.obj = obj

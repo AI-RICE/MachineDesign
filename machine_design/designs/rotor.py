@@ -9,20 +9,20 @@ from .units import mm_to_float
 
 
 class RotorBase(ABC):
-    rotor_params: RotorParams
+    params: RotorParams
     iron: str = DEFAULT_IRON
     rot_points: list
     magnets: "Magnets | None"
 
     def __init__(self) -> None:
         self.obj = None
-        self.set_rotor_params()
-        check_required_params(self.rotor_params, RotorParams.__required_keys__, self)
+        self.set_params()
+        check_required_params(self.params, RotorParams.__required_keys__, self)
         self.set_rot_points()
         self.create_magnets()
 
     @abstractmethod
-    def set_rotor_params(self): ...
+    def set_params(self): ...
 
     def set_rot_points(self) -> None:
         self.rot_points = [
@@ -39,15 +39,15 @@ class RotorBase(ABC):
 
     @property
     def pole_pairs(self) -> int:
-        return int(self.rotor_params["RotorPoles"]) // 2
+        return int(self.params["RotorPoles"]) // 2
 
     @property
     def r_min(self) -> float:
-        return mm_to_float(self.rotor_params["RotorDiaYoke"]) / 2
+        return mm_to_float(self.params["RotorDiaYoke"]) / 2
 
     @property
     def r_max(self) -> float:
-        return mm_to_float(self.rotor_params["RotorDiaGap"]) / 2
+        return mm_to_float(self.params["RotorDiaGap"]) / 2
 
     def build(self, m2d: Maxwell2d) -> None:
         modeler = m2d.modeler

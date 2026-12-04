@@ -29,7 +29,7 @@ def test_iron(geometry):
 
 def test_rotor_params(geometry):
     assert geometry.rotor.pole_pairs == 2
-    assert geometry.rotor.rotor_params == {
+    assert geometry.rotor.params == {
         "RotorDiaGap": "78.55mm",
         "RotorDiaYoke": "25mm",
         "RotorPoles": "4",
@@ -37,7 +37,7 @@ def test_rotor_params(geometry):
 
 
 def test_stator_params(geometry):
-    assert geometry.stator.stator_params == {
+    assert geometry.stator.params == {
         "StatorDiaGap": "79mm",
         "StatorDiaYoke": "125mm",
         "StatorSlots": "36",
@@ -54,7 +54,7 @@ def test_stator_params(geometry):
 
 
 def test_winding_params(geometry):
-    assert geometry.winding.winding_params == {
+    assert geometry.winding.params == {
         "WindingLayers": "1",
         "WindingParallelPaths": "1",
         "WindingCoilPitch": "9",
@@ -104,8 +104,8 @@ def test_solution_expressions_is_a_list_ending_in_torque(computation):
     assert len(computation.solution_expressions) == 20
 
 
-def test_udp_par_list_stator(geometry):
-    keys = [item[0] for item in geometry.stator.udp_par_list_stator]
+def test_udp_par_list(geometry):
+    keys = [item[0] for item in geometry.stator.udp_par_list]
     assert keys == [
         "DiaGap",
         "DiaYoke",
@@ -139,12 +139,12 @@ def test_post_params_plot_names_unique(computation):
 
 
 def test_mm_to_float(geometry):
-    assert mm_to_float(geometry.rotor.rotor_params["RotorDiaYoke"]) == pytest.approx(25.0)
+    assert mm_to_float(geometry.rotor.params["RotorDiaYoke"]) == pytest.approx(25.0)
 
 
 def test_mm_to_float_raises_without_mm_suffix(geometry):
     with pytest.raises(Exception):
-        mm_to_float(geometry.stator.stator_params["StatorSlots"])
+        mm_to_float(geometry.stator.params["StatorSlots"])
 
 
 def test_extract_results_converts_units(computation):

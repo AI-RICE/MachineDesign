@@ -24,17 +24,17 @@ def computation2(geometry2):
 
 
 def test_stator_params_overrides_slot_number_bs1_bs2_only(base_geometry, geometry2):
-    expected = dict(base_geometry.stator.stator_params)
+    expected = dict(base_geometry.stator.params)
     expected["StatorSlots"] = "40"
     expected["StatorBs1"] = "3.0mm"
     expected["StatorBs2"] = "4.3mm"
-    assert geometry2.stator.stator_params == expected
+    assert geometry2.stator.params == expected
 
 
 def test_winding_params_overrides_nc_only(base_geometry, geometry2):
-    expected = dict(base_geometry.winding.winding_params)
+    expected = dict(base_geometry.winding.params)
     expected["WindingNc"] = "113/WindingLayers"
-    assert geometry2.winding.winding_params == expected
+    assert geometry2.winding.params == expected
 
 
 def test_oper_params_fully_replaced(computation2):

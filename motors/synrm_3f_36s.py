@@ -12,8 +12,8 @@ from machine_design.generic.transforms import inductance_rows_to_dq, to_dq, volt
 
 
 class Rotor(RotorBase):
-    def set_rotor_params(self):
-        self.rotor_params = {
+    def set_params(self):
+        self.params = {
             "RotorDiaGap": "78.55mm",
             "RotorDiaYoke": "25mm",
             "RotorPoles": "4",
@@ -21,8 +21,8 @@ class Rotor(RotorBase):
 
 
 class Stator(SlotCoreStator):
-    def set_stator_params(self):
-        self.stator_params = {
+    def set_params(self):
+        self.params = {
             "StatorDiaGap": "79mm",
             "StatorDiaYoke": "125mm",
             "StatorSlots": "36",
@@ -41,8 +41,8 @@ class Stator(SlotCoreStator):
 class Winding(RectangleWinding):
     n_phases = 3
 
-    def set_winding_params(self):
-        self.winding_params = {
+    def set_params(self):
+        self.params = {
             "WindingLayers": "1",
             "WindingParallelPaths": "1",
             "WindingCoilPitch": "9",  # coil pitch in slots

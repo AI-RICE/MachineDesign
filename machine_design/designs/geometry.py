@@ -19,7 +19,7 @@ class GeometryBase(ABC):
         self.create_winding()
         self.create_rotor()
         self.set_mod_params()
-        check_no_reserved_variable_names(self.stator.stator_params, self.winding.winding_params, self.rotor.rotor_params, self.mod_params)
+        check_no_reserved_variable_names(self.stator.params, self.winding.params, self.rotor.params, self.mod_params)
 
     @abstractmethod
     def create_rotor(self): ...
@@ -100,7 +100,7 @@ class GeometryBase(ABC):
         assert isinstance(modeler, Modeler2D)
 
         modeler.model_units = "mm"
-        params_list = [self.stator.stator_params, self.winding.winding_params, self.rotor.rotor_params, self.mod_params]
+        params_list = [self.stator.params, self.winding.params, self.rotor.params, self.mod_params]
         for params in params_list:
             for k, v in params.items():
                 m2d[k] = v

@@ -11,10 +11,10 @@ class _DummyStator(StatorBase):
         self._params = params
         super().__init__()
 
-    def set_stator_params(self):
-        self.stator_params = self._params
+    def set_params(self):
+        self.params = self._params
 
-    def set_udp_par_list_stator(self):
+    def set_udp_par_list(self):
         pass
 
     def build(self, m2d):
@@ -28,8 +28,8 @@ class _DummyWinding(WindingBase):
         self._params = params
         super().__init__()
 
-    def set_winding_params(self):
-        self.winding_params = self._params
+    def set_params(self):
+        self.params = self._params
 
     def build(self, m2d):
         pass
@@ -40,8 +40,8 @@ class _DummyRotor(RotorBase):
         self._params = params
         super().__init__()
 
-    def set_rotor_params(self):
-        self.rotor_params = self._params
+    def set_params(self):
+        self.params = self._params
 
 
 class _DummyGeometry(GeometryBase):

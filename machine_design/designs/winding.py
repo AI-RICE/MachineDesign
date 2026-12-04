@@ -5,6 +5,7 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
 from .params import RectangleWindingParams, WindingParams, check_required_params
 
+
 class WindingBase(ABC):
     winding_params: WindingParams
     n_phases: int

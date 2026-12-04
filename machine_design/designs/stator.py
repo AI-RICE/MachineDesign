@@ -4,6 +4,7 @@ from ansys.aedt.core import Maxwell2d
 
 from .params import DEFAULT_IRON, StatorParams, check_required_params
 
+
 class StatorBase(ABC):
     stator_params: StatorParams
     iron: str = DEFAULT_IRON

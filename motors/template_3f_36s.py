@@ -116,6 +116,7 @@ class Rotor(Rotor3f36s):
         x_local, y_local = rotate(pts[:, 0], pts[:, 1], 90 - 180 / (2 * self.pole_pairs))
         return np.array([np.min(y_local), np.ptp(y_local), np.ptp(x_local)])
 
+
 class Geometry(Geometry3f36s):
     def create_rotor(self):
         self.rotor = Rotor()

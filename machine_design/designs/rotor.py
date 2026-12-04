@@ -7,6 +7,7 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 from .params import DEFAULT_IRON, RotorParams, check_required_params
 from .units import mm_to_float
 
+
 class RotorBase(ABC):
     rotor_params: RotorParams
     iron: str = DEFAULT_IRON

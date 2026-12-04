@@ -30,7 +30,7 @@ class Rotor(Rotor3f36s):
             coercivity_dir=(1.0, 0.0, 0.0),
         )
 
-    def set_template_params(self):
+    def set_template_params(self) -> None:
         self.template_params = {
             "PoleType": "5",
             "Embrace": "0.8",
@@ -118,7 +118,7 @@ class Rotor(Rotor3f36s):
 
 
 class Geometry(Geometry3f36s):
-    def create_rotor(self):
+    def create_rotor(self) -> None:
         self.rotor = Rotor()
 
     def build_rotor(self, m2d: Maxwell2d) -> None:

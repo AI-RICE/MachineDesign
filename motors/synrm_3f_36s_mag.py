@@ -21,7 +21,7 @@ class Rotor(Rotor3f36s):
 
 
 class Geometry(Geometry3f36s):
-    def create_rotor(self):
+    def create_rotor(self) -> None:
         self.rotor = Rotor()
 
 

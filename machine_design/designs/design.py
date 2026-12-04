@@ -1,3 +1,4 @@
+import numpy as np
 from ansys.aedt.core import Desktop, Maxwell2d
 
 from .computation import ComputationBase
@@ -12,7 +13,7 @@ class Design:
         self.computation = computation
 
     @classmethod
-    def create(cls, project_name: str, design_name: str, file_name: str, geometry: GeometryBase, computation: ComputationBase, **kwargs) -> "Design":
+    def create(cls, project_name: str, design_name: str, file_name: str, geometry: GeometryBase, computation: ComputationBase, **kwargs: str | bool) -> "Design":
         m2d = Maxwell2d(project=project_name, design=design_name, solution_type="TransientXY", **kwargs)
         obj = cls(m2d, geometry, computation)
         obj.add_model()
@@ -20,7 +21,7 @@ class Design:
         return obj
 
     @classmethod
-    def load(cls, file_name: str, geometry: GeometryBase, computation: ComputationBase, **kwargs) -> "Design":
+    def load(cls, file_name: str, geometry: GeometryBase, computation: ComputationBase, **kwargs: str | bool) -> "Design":
         desktop = Desktop(**kwargs)
         desktop.load_project(file_name)
 
@@ -37,20 +38,20 @@ class Design:
     def add_rotor(self) -> None:
         self.geometry.build_rotor(self.m2d)
 
-    def add_rotor_barrier(self, barrier_points, segment_type=None) -> None:
+    def add_rotor_barrier(self, barrier_points: np.ndarray, segment_type: str | list[str] | None = None) -> None:
         self.geometry.rotor.add_barrier(self.m2d, barrier_points, segment_type)
 
-    def add_rotor_magnet(self, magnet_points, segment_type=None) -> None:
+    def add_rotor_magnet(self, magnet_points: np.ndarray | list[np.ndarray], segment_type: str | list[str] | None = None) -> None:
         self.geometry.rotor.add_magnet(self.m2d, magnet_points, segment_type=segment_type)
 
     def delete_rotor(self) -> None:
         self.computation.delete_rotor_mesh()
         self.geometry.delete_rotor(self.m2d)
 
-    def compute(self, *args, num_cores: int = 1):
+    def compute(self, *args: float, num_cores: int = 1) -> dict[str, np.ndarray] | None:
         return self.computation.compute(self.m2d, self.geometry.rotor.obj, *args, num_cores=num_cores)
 
-    def save_design(self, file_name: str, **kwargs) -> None:
+    def save_design(self, file_name: str, **kwargs: bool | str) -> None:
         show = kwargs.pop("show", False)
         view = kwargs.pop("view", "xy")
         self.m2d.plot(show=show, output_file=file_name, view=view)

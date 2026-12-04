@@ -6,6 +6,7 @@ phases. Excitation is dq1 + dq3.
 
 import numpy as np
 from ansys.aedt.core import Maxwell2d
+from ansys.aedt.core.visualization.post.solution_data import SolutionData
 
 from machine_design.designs.computation import ComputationBase
 from machine_design.generic.transforms import electrical_angle, inductance_rows_to_dq, to_dq, voltage_from_flux, voltage_phases_from_flux
@@ -16,7 +17,7 @@ from .synrm_3f_36s import Winding as BaseWinding
 
 
 class Stator(BaseStator):
-    def set_params(self):
+    def set_params(self) -> None:
         super().set_params()
         self.params["StatorSlots"] = "40"
         self.params["StatorBs1"] = "3.0mm"
@@ -26,21 +27,21 @@ class Stator(BaseStator):
 class Winding(BaseWinding):
     n_phases = 5
 
-    def set_params(self):
+    def set_params(self) -> None:
         super().set_params()
         self.params["WindingNc"] = "113/WindingLayers"
 
 
 class Geometry(BaseGeometry):
-    def create_stator(self):
+    def create_stator(self) -> None:
         self.stator = Stator()
 
-    def create_winding(self):
+    def create_winding(self) -> None:
         self.winding = Winding()
 
 
 class Computation(ComputationBase):
-    def set_oper_params(self):
+    def set_oper_params(self) -> None:
         self.RotSign = 1
         self.Rstat = 19.0
         self.Lew = 0.0
@@ -66,14 +67,14 @@ class Computation(ComputationBase):
     def inductance_computation(self, m2d: Maxwell2d) -> None:
         m2d.change_inductance_computation(compute_transient_inductance=True, incremental_matrix=True)
 
-    def set_variables(self, m2d: Maxwell2d, Id1, Iq1, Id3, Iq3):
+    def set_variables(self, m2d: Maxwell2d, Id1: float, Iq1: float, Id3: float, Iq3: float) -> None:
         self.Id1, self.Iq1, self.Id3, self.Iq3 = Id1, Iq1, Id3, Iq3
         m2d.variable_manager["Id1"] = f"{Id1}A"
         m2d.variable_manager["Iq1"] = f"{Iq1}A"
         m2d.variable_manager["Id3"] = f"{Id3}A"
         m2d.variable_manager["Iq3"] = f"{Iq3}A"
 
-    def extract_results(self, solutions):
+    def extract_results(self, solutions: SolutionData) -> dict[str, np.ndarray]:
         # SI units
         # Ansys raw field vars: Moving1.Position, Moving1.Torque, flux_phases, vind_phases, current_phases, L_raw
         # Computed with Python: theta_el, Flux_d1/q1/d3/q3, I_d1/q1/d3/q3, V_d1/q1/d3/q3, L_d1/q1/d3/q3, Flux_e_d1/q1/d3/q3

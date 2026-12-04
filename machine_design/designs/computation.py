@@ -2,6 +2,8 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 from ansys.aedt.core import Maxwell2d
+from ansys.aedt.core.modeler.cad.object_3d import Object3d
+from ansys.aedt.core.visualization.post.solution_data import SolutionData
 
 from machine_design.generic.winding import assign_slot_currents_to_aedt, compute_winding_layout
 
@@ -23,7 +25,7 @@ class ComputationBase(ABC):
         check_no_reserved_variable_names(self.oper_params, self.output_vars)
 
     @abstractmethod
-    def set_oper_params(self): ...
+    def set_oper_params(self) -> None: ...
 
     @abstractmethod
     def assign_stator_coils(self, m2d: Maxwell2d) -> None: ...
@@ -32,13 +34,13 @@ class ComputationBase(ABC):
     def inductance_computation(self, m2d: Maxwell2d) -> None: ...
 
     @abstractmethod
-    def set_variables(self, m2d: Maxwell2d, *args): ...
+    def set_variables(self, m2d: Maxwell2d, *args: float) -> None: ...
 
     @abstractmethod
-    def extract_results(self, solutions): ...
+    def extract_results(self, solutions: SolutionData) -> dict[str, np.ndarray]: ...
 
     @staticmethod
-    def extract_expression(solutions, expr: str) -> np.ndarray:
+    def extract_expression(solutions: SolutionData, expr: str) -> np.ndarray:
         return np.asarray(solutions.data_real(expr, convert_to_SI=True))
 
     def set_common_oper_params(self) -> None:
@@ -56,7 +58,7 @@ class ComputationBase(ABC):
         self.InitPos = (layout.phase_a_axis - 180) / g.rotor.pole_pairs
         self.oper_params["InitPos"] = f"{self.InitPos}deg"
 
-    def set_solution_expressions(self):
+    def set_solution_expressions(self) -> None:
         self.solution_expressions = [
             "Moving1.Position",
             "Moving1.Torque",
@@ -66,10 +68,10 @@ class ComputationBase(ABC):
             *[f"L(Phase{x},Phase{y})" for x in self.phases for y in self.phases],
         ]
 
-    def set_output_vars(self):
+    def set_output_vars(self) -> None:
         self.output_vars = {}
 
-    def set_post_params(self):
+    def set_post_params(self) -> None:
         self.post_params = {
             tuple(f"InducedVoltage(Phase{p})" for p in self.phases): "InducedVoltage",
             ("Moving1.Torque"): "Torque",
@@ -89,7 +91,7 @@ class ComputationBase(ABC):
         phase_currents_dict = dict(zip(self.phases, phase_currents))
         assign_slot_currents_to_aedt(m2d, coil_objects, layout, phase_currents_dict, coil_objects_back=coil_objects_back)
 
-    def extract_phase_results(self, solutions):
+    def extract_phase_results(self, solutions: SolutionData) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[np.ndarray]]:
         # SI units
         flux_phases = np.stack([self.extract_expression(solutions, f"FluxLinkage(Phase{p})") for p in self.phases], axis=-1)
         vind_phases = np.stack([self.extract_expression(solutions, f"InducedVoltage(Phase{p})") for p in self.phases], axis=-1)
@@ -140,7 +142,7 @@ class ComputationBase(ABC):
                 plot_name=v,
             )
 
-    def compute(self, m2d: Maxwell2d, rotor_obj, *args, num_cores: int = 1):
+    def compute(self, m2d: Maxwell2d, rotor_obj: Object3d, *args: float, num_cores: int = 1) -> dict[str, np.ndarray] | None:
         assert m2d.mesh is not None
         assert m2d.post is not None
 

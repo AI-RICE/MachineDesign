@@ -22,7 +22,7 @@ class RotorBase(ABC):
         self.create_magnets()
 
     @abstractmethod
-    def set_params(self): ...
+    def set_params(self) -> None: ...
 
     def set_rot_points(self) -> None:
         self.rot_points = [
@@ -57,7 +57,7 @@ class RotorBase(ABC):
         self.obj = obj
         obj.material_name = self.iron
 
-    def add_barrier(self, m2d: Maxwell2d, barrier_points, segment_type=None) -> None:
+    def add_barrier(self, m2d: Maxwell2d, barrier_points: np.ndarray, segment_type: str | list[str] | None = None) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 
@@ -76,7 +76,7 @@ class RotorBase(ABC):
         self.obj.subtract(barrier)
         modeler.delete(barrier)
 
-    def add_magnet(self, m2d: Maxwell2d, magnet_points, segment_type=None) -> None:
+    def add_magnet(self, m2d: Maxwell2d, magnet_points: np.ndarray | list[np.ndarray], segment_type: str | list[str] | None = None) -> None:
         magnets = self.magnets
         assert magnets is not None, f"{type(self).__name__} has no magnets"
         magnets.add(m2d, magnet_points, segment_type=segment_type)
@@ -122,7 +122,7 @@ class Magnets:
         mat.mass_density = self.density
         mat.set_magnetic_coercivity(value=self.coercivity, x=self.coercivity_dir[0], y=self.coercivity_dir[1], z=self.coercivity_dir[2])
 
-    def add(self, m2d: Maxwell2d, magnet_points, segment_type=None) -> None:
+    def add(self, m2d: Maxwell2d, magnet_points: np.ndarray | list[np.ndarray], segment_type: str | list[str] | None = None) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 

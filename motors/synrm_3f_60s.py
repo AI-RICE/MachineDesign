@@ -9,7 +9,7 @@ __all__ = ["Computation", "Geometry", "Stator", "Winding"]
 
 
 class Stator(BaseStator):
-    def set_params(self):
+    def set_params(self) -> None:
         super().set_params()
         self.params["StatorSlots"] = "60"
         self.params["StatorBs0"] = "1.5mm"
@@ -19,14 +19,14 @@ class Stator(BaseStator):
 
 
 class Winding(BaseWinding):
-    def set_params(self):
+    def set_params(self) -> None:
         super().set_params()
         self.params["WindingCoilPitch"] = "15"  # full pitch over one pole (60/4)
 
 
 class Geometry(BaseGeometry):
-    def create_stator(self):
+    def create_stator(self) -> None:
         self.stator = Stator()
 
-    def create_winding(self):
+    def create_winding(self) -> None:
         self.winding = Winding()

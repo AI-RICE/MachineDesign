@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
 from ansys.aedt.core import Maxwell2d
+from ansys.aedt.core.modeler.cad.object_3d import Object3d
 from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
 from .reserved_variables import check_no_reserved_variable_names
@@ -22,16 +23,16 @@ class GeometryBase(ABC):
         check_no_reserved_variable_names(self.stator.params, self.winding.params, self.rotor.params, self.mod_params)
 
     @abstractmethod
-    def create_rotor(self): ...
+    def create_rotor(self) -> None: ...
 
     @abstractmethod
-    def create_stator(self): ...
+    def create_stator(self) -> None: ...
 
     @abstractmethod
-    def create_winding(self): ...
+    def create_winding(self) -> None: ...
 
     @abstractmethod
-    def set_mod_params(self): ...
+    def set_mod_params(self) -> None: ...
 
     def build_model(self, m2d: Maxwell2d) -> None:
         self._push_variables(m2d)
@@ -83,7 +84,7 @@ class GeometryBase(ABC):
     def delete_rotor(self, m2d: Maxwell2d) -> None:
         self.rotor.delete(m2d)
 
-    def _set_appearance(self, obj, color, transparency: float) -> None:
+    def _set_appearance(self, obj: Object3d, color: tuple[int, int, int], transparency: float) -> None:
         obj.color = color
         obj.transparency = transparency
 
@@ -130,7 +131,7 @@ class GeometryBase(ABC):
             name="Shaft",
         )
 
-    def _split_for_symmetry(self, m2d: Maxwell2d, object_list) -> None:
+    def _split_for_symmetry(self, m2d: Maxwell2d, object_list: list[Object3d]) -> None:
         modeler = m2d.modeler
         assert isinstance(modeler, Modeler2D)
 

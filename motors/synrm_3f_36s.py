@@ -2,6 +2,7 @@
 
 import numpy as np
 from ansys.aedt.core import Maxwell2d
+from ansys.aedt.core.visualization.post.solution_data import SolutionData
 
 from machine_design.designs.computation import ComputationBase
 from machine_design.designs.geometry import GeometryBase
@@ -12,7 +13,7 @@ from machine_design.generic.transforms import inductance_rows_to_dq, to_dq, volt
 
 
 class Rotor(RotorBase):
-    def set_params(self):
+    def set_params(self) -> None:
         self.params = {
             "RotorDiaGap": "78.55mm",
             "RotorDiaYoke": "25mm",
@@ -21,7 +22,7 @@ class Rotor(RotorBase):
 
 
 class Stator(SlotCoreStator):
-    def set_params(self):
+    def set_params(self) -> None:
         self.params = {
             "StatorDiaGap": "79mm",
             "StatorDiaYoke": "125mm",
@@ -41,7 +42,7 @@ class Stator(SlotCoreStator):
 class Winding(RectangleWinding):
     n_phases = 3
 
-    def set_params(self):
+    def set_params(self) -> None:
         self.params = {
             "WindingLayers": "1",
             "WindingParallelPaths": "1",
@@ -53,16 +54,16 @@ class Winding(RectangleWinding):
 
 
 class Geometry(GeometryBase):
-    def create_rotor(self):
+    def create_rotor(self) -> None:
         self.rotor = Rotor()
 
-    def create_stator(self):
+    def create_stator(self) -> None:
         self.stator = Stator()
 
-    def create_winding(self):
+    def create_winding(self) -> None:
         self.winding = Winding()
 
-    def set_mod_params(self):
+    def set_mod_params(self) -> None:
         self.mod_params = {
             "StackLength": "85mm",
             "ModelLength": "85mm",
@@ -71,7 +72,7 @@ class Geometry(GeometryBase):
 
 
 class Computation(ComputationBase):
-    def set_oper_params(self):
+    def set_oper_params(self) -> None:
         self.Rstat = 11.4
         self.Lew = 0.0
         self.oper_params = {
@@ -92,12 +93,12 @@ class Computation(ComputationBase):
     def inductance_computation(self, m2d: Maxwell2d) -> None:
         m2d.change_inductance_computation(compute_transient_inductance=True, incremental_matrix=False)
 
-    def set_variables(self, m2d: Maxwell2d, Id, Iq):
+    def set_variables(self, m2d: Maxwell2d, Id: float, Iq: float) -> None:
         self.Id, self.Iq = Id, Iq
         m2d.variable_manager["Id"] = f"{Id}A"
         m2d.variable_manager["Iq"] = f"{Iq}A"
 
-    def extract_results(self, solutions):
+    def extract_results(self, solutions: SolutionData) -> dict[str, np.ndarray]:
         # SI units
         # Ansys raw field vars: Moving1.Position, Moving1.Torque, flux_phases, vind_phases, current_phases, L_raw
         # Computed with Python: theta_el, Flux_d/q, I_d/q, V_d/q, L_d/q, Irms

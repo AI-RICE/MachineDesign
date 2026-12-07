@@ -23,24 +23,18 @@ def computation2(geometry2):
     return Computation(geometry2)
 
 
-def test_geom_params_overrides_slot_number_only(base_geometry, geometry2):
-    expected = dict(base_geometry.geom_params)
-    expected["SlotNumber"] = "40"
-    assert geometry2.geom_params == expected
+def test_stator_params_overrides_slot_number_bs1_bs2_only(base_geometry, geometry2):
+    expected = dict(base_geometry.stator.params)
+    expected["StatorSlots"] = "40"
+    expected["StatorBs1"] = "3.0mm"
+    expected["StatorBs2"] = "4.3mm"
+    assert geometry2.stator.params == expected
 
 
-def test_slot_params_overrides_bs1_bs2_setangle_only(base_geometry, geometry2):
-    expected = dict(base_geometry.slot_params)
-    expected["Bs1"] = "3.0mm"
-    expected["Bs2"] = "4.3mm"
-    expected["SetAngle"] = "9deg"
-    assert geometry2.slot_params == expected
-
-
-def test_wind_params_overrides_nc_only(base_geometry, geometry2):
-    expected = dict(base_geometry.wind_params)
-    expected["Nc"] = "113/Layers"
-    assert geometry2.wind_params == expected
+def test_winding_params_overrides_nc_only(base_geometry, geometry2):
+    expected = dict(base_geometry.winding.params)
+    expected["WindingNc"] = "113/WindingLayers"
+    assert geometry2.winding.params == expected
 
 
 def test_oper_params_fully_replaced(computation2):
@@ -62,8 +56,8 @@ def test_oper_params_fully_replaced(computation2):
 
 
 def test_derived_params_are_set(geometry2):
-    assert hasattr(geometry2, "rotor_r_min")
-    assert hasattr(geometry2, "rotor_r_max")
+    assert hasattr(geometry2.rotor, "r_min")
+    assert hasattr(geometry2.rotor, "r_max")
 
 
 def test_solution_expressions_is_a_list_ending_in_torque(computation2):
@@ -100,7 +94,7 @@ def test_extract_results_converts_units(computation2):
     solutions = SimpleNamespace(data_real=data_real, primary_sweep_values=[0.0, 1.0])
     out = computation2.extract_results(solutions)
 
-    theta_el = electrical_angle(np.full(2, 7.0), np.deg2rad(computation2.InitPos), computation2.geometry.PolePairs, computation2.RotSign, degrees=False)
+    theta_el = electrical_angle(np.full(2, 7.0), np.deg2rad(computation2.InitPos), computation2.geometry.rotor.pole_pairs, computation2.RotSign, degrees=False)
     current_phases = np.stack([np.full(2, i + 1.0) for i in range(5)], axis=-1)
     expected_I_d1, _ = to_dq(current_phases, theta_el, harmonic=1)
 

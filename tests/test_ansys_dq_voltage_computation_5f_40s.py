@@ -35,7 +35,7 @@ current_setpoint = (1.5, 1.5, 0.5, 0.5)
 
 
 def _generate_one_lambda_barriers(seed):
-    # rotor_r_min/rotor_r_max are pure-Python derived params, so a throwaway
+    # rotor.r_min/r_max are pure-Python derived params, so a throwaway
     # instance (no Ansys) is enough to size the generator.
     geometry = Geometry()
     dummy = LiveDesign(m2d=None, geometry=geometry, computation=Computation(geometry))
@@ -83,7 +83,7 @@ def _compute_at(f, barriers, tmp_path):
     design = _create_design(LiveDesign, f"verifySpeedIndependence_f{f:g}", str(tmp_path / f"f{f:g}.aedt"), extra_args=(geometry, computation))
     _add_rotor(design, barriers)
 
-    out = design.compute(*current_setpoint, NUM_CORES=NUM_CORES)
+    out = design.compute(*current_setpoint, num_cores=NUM_CORES)
     design.delete_rotor()
     out["_solutions"] = computation.solutions
     out["_computation"] = computation
@@ -165,9 +165,9 @@ def test_voltage_from_flux_matches_induced_voltage(results_by_frequency):
     epsI3 = np.arctan2(computation.Iq3, computation.Id3)
 
     time = np.array(solutions.primary_sweep_values)
-    dI_dt_phases = np.zeros((len(time), geometry.n_phases))
-    for k in range(geometry.n_phases):
-        phase_offset = -2 * np.pi * k / geometry.n_phases
+    dI_dt_phases = np.zeros((len(time), geometry.winding.n_phases))
+    for k in range(geometry.winding.n_phases):
+        phase_offset = -2 * np.pi * k / geometry.winding.n_phases
         dI_dt_phases[:, k] = -Im1 * computation.w * np.sin(computation.w * time + phase_offset + epsI1 - np.pi) - Im3 * 3 * computation.w * np.sin(3 * (computation.w * time + phase_offset) + epsI3 - np.pi)
 
     V_rest_phases = computation.Rstat * current_phases + computation.Lew * dI_dt_phases

@@ -32,6 +32,7 @@ config = load_config()
 aedt_version = config["aedt_version"]
 num_cores = config["num_cores"]
 n_evals = 250
+current_setpoint = (1.5, 1.5)
 r_stator_end = 0.7
 offset = 0.7 / 2
 batch_size = 4
@@ -77,7 +78,7 @@ for generator in generators:
         train_X = normalize(train_X, bounds)
 
         def objective_lambda(Xs):
-            return objective(Xs, design, generator, bounds, num_cores, objective_fallback=objective_fallback_tuple)
+            return objective(Xs, design, generator, bounds, num_cores, current_setpoint, objective_fallback=objective_fallback_tuple)
 
         def penalty_objective(n_penalty):
             obj = objective_transform(None, None, objective_fallback=objective_fallback_tuple)

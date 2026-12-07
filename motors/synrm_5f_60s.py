@@ -6,23 +6,31 @@ phases. Excitation is dq1 + dq3.
 
 from .synrm_5f_40s import Computation
 from .synrm_5f_40s import Geometry as BaseGeometry
+from .synrm_5f_40s import Stator as BaseStator
+from .synrm_5f_40s import Winding as BaseWinding
 
-__all__ = ["Computation", "Geometry"]
+__all__ = ["Computation", "Geometry", "Stator", "Winding"]
+
+
+class Stator(BaseStator):
+    def set_params(self) -> None:
+        super().set_params()
+        self.params["StatorSlots"] = "60"
+        self.params["StatorBs0"] = "1.5mm"
+        self.params["StatorBs1"] = "2.0mm"
+        self.params["StatorBs2"] = "2.85mm"
+        self.params["StatorRs"] = "1.0mm"
+
+
+class Winding(BaseWinding):
+    def set_params(self) -> None:
+        super().set_params()
+        self.params["WindingCoilPitch"] = "15"
 
 
 class Geometry(BaseGeometry):
-    def set_geom_params(self):
-        super().set_geom_params()
-        self.geom_params["SlotNumber"] = "60"
+    def create_stator(self) -> None:
+        self.stator = Stator()
 
-    def set_slot_params(self):
-        super().set_slot_params()
-        self.slot_params["Bs0"] = "1.5mm"
-        self.slot_params["Bs1"] = "2.0mm"
-        self.slot_params["Bs2"] = "2.85mm"
-        self.slot_params["Rs"] = "1.0mm"
-        self.slot_params["SetAngle"] = "6deg"
-
-    def set_winds_params(self):
-        super().set_winds_params()
-        self.wind_params["CoilPitch"] = "15"
+    def create_winding(self) -> None:
+        self.winding = Winding()

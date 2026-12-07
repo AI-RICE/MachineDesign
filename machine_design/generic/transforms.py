@@ -135,3 +135,13 @@ def to_phases(d, q, theta_el, harmonic, n_phases):
     """
     phi = _phase_angles(theta_el, harmonic, n_phases)
     return np.asarray(d, dtype=float)[..., None] * np.cos(phi) - np.asarray(q, dtype=float)[..., None] * np.sin(phi)
+
+
+def inductance_rows_to_dq(L_raw: list[np.ndarray], theta_el: np.ndarray, harmonic: int, n_phases: int) -> tuple[np.ndarray, np.ndarray]:
+    L_d_row = np.zeros((len(theta_el), n_phases))
+    L_q_row = np.zeros((len(theta_el), n_phases))
+    for i, L_row in enumerate(L_raw):
+        L_d, L_q = to_dq(L_row, theta_el, harmonic=harmonic)
+        L_d_row[:, i] = L_d * n_phases / 2
+        L_q_row[:, i] = L_q * n_phases / 2
+    return L_d_row, L_q_row

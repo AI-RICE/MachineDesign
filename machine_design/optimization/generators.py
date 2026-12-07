@@ -34,10 +34,9 @@ def save_params(params, file_name: str) -> None:
 
 
 class BarrierGenerator(ABC):
-    # TODO: rename offset
     def __init__(self, design: Design, r_stator_end: float, offset: None | float = None, n_curve: int = 500, n_flat: int = 20) -> None:
-        self.r_max = design.geometry.rotor_r_max
-        self.r_min = design.geometry.rotor_r_min
+        self.r_max = design.geometry.rotor.r_max
+        self.r_min = design.geometry.rotor.r_min
         self.R = self.r_max - r_stator_end
         self.offset = offset
         self.n_curve = n_curve
@@ -157,7 +156,6 @@ class FourStupid(BarrierGenerator):
 
         x_interp1 = np.linspace(x1[0], x1[-1], self.n_curve)
         x_interp2 = np.linspace(x2[0], x2[-1], self.n_curve)
-        # TODO: use more points for connecting?
         x_all = np.concatenate((x_interp1, x_interp2[::-1]))
         y_all = np.concatenate((f1(x_interp1), f2(x_interp2)[::-1]))
         if self.symmetric:
@@ -436,7 +434,7 @@ class MagnetGenerator(BarrierGenerator):
         self.der2 = der2
         self.symmetric = symmetric
         self.n_barriers = kwargs.get("n_barriers", 1)
-        self.sector_angle = np.pi / design.geometry.PolePairs
+        self.sector_angle = np.pi / design.geometry.rotor.pole_pairs
         self.min_bridge = min_bridge
         super().__init__(design, r_stator_end, **kwargs)
 
@@ -477,7 +475,6 @@ class MagnetGenerator(BarrierGenerator):
 
         x_interp1 = np.linspace(x1[0], x1[-1], self.n_curve)
         x_interp2 = np.linspace(x2[0], x2[-1], self.n_curve)
-        # TODO: use more points for connecting?
         x_all = np.concatenate((x_interp1, x_interp2[::-1]))
         y_all = np.concatenate((f1(x_interp1), f2(x_interp2)[::-1]))
         if self.symmetric:
@@ -502,9 +499,9 @@ class MagnetGenerator(BarrierGenerator):
 
         return lb, ub
 
-    def generate_w_mins_base(self, rotor_r_min, rotor_r_max):
+    def generate_w_mins_base(self, r_min: float, r_max: float) -> np.ndarray:
         n_barriers = self.n_barriers
-        available_height = rotor_r_max - rotor_r_min
+        available_height = r_max - r_min
         gap_ratio = 0.5
         total_dap = available_height * gap_ratio
 
@@ -621,7 +618,7 @@ class MagnetGenerator(BarrierGenerator):
 class RectMagnetGenerator(BarrierGenerator):
     def __init__(self, design, r_stator_end, center=None, spread=0.1, **kwargs):
         super().__init__(design, r_stator_end, **kwargs)
-        self.half_pole_angle = 180 / (2 * design.geometry.PolePairs)
+        self.half_pole_angle = 180 / (2 * design.geometry.rotor.pole_pairs)
         self.rotation = 90 - self.half_pole_angle
         self.center = None if center is None else np.asarray(center, dtype=float)
         self.spread = spread

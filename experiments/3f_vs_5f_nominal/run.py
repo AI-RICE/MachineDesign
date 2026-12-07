@@ -85,7 +85,7 @@ for case, module_name, n_phases, current_bounds, i_max, v_max in [  # i_max and 
             design.add_rotor_barrier(barrier)
 
         # Compute the torque
-        out = design.compute(*current_setpoint_full, NUM_CORES=num_cores)
+        out = design.compute(*current_setpoint_full, num_cores=num_cores)
         # Tor = design.compute(num_cores)
         if out is None:
             TorAvg, TorRippleRms, V_peak = np.nan, np.nan, np.nan
@@ -100,7 +100,7 @@ for case, module_name, n_phases, current_bounds, i_max, v_max in [  # i_max and 
         # Delete the rotor
         design.delete_rotor()
 
-        loss = joule_loss(current_setpoint, geometry.n_phases, computation.Rstat)
+        loss = joule_loss(current_setpoint, geometry.winding.n_phases, computation.Rstat)
 
         # Potentially save the design
         if plot_design:

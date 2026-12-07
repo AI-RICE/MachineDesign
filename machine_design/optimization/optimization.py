@@ -125,7 +125,7 @@ def objective_current(Xs: Tensor, *args, **kwargs) -> Tensor:
     return torch.stack(vals, dim=0)
 
 
-def objective_single_current(X: Tensor, design, generator, current_n, bounds, NUM_CORES, harmonics, **kwargs) -> Tensor:
+def objective_single_current(X: Tensor, design, generator, current_n, bounds, num_cores, harmonics, **kwargs) -> Tensor:
     # current_n means number of current, 3f is 2, 5f is 4
     X = unnormalize(X, bounds)
     barrier_X, current_X = X[:-current_n], X[-current_n:]
@@ -145,7 +145,7 @@ def objective_single_current(X: Tensor, design, generator, current_n, bounds, NU
 
     # Compute the torque and peak voltage
     try:
-        out = design.compute(*current, NUM_CORES=NUM_CORES)
+        out = design.compute(*current, num_cores=num_cores)
         TorAvg, _, TorRippleRms = analyze_results(out["Moving1.Torque"])
         if len(harmonics) == 1:
             V_components = np.array([np.mean(out["V_d"]), np.mean(out["V_q"])])

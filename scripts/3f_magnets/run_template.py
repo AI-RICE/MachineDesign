@@ -46,7 +46,6 @@ design = load_design(file_name_aedt, project_name, design_name, aedt_version, ge
 
 metadata = pd.DataFrame()
 for i in range(0, n_designs):
-
     # Calculating the template parameters so the design is feasible and magnet is inside the barrier
     template_params = geometry.rotor.sample_params(template_bounds, width_mag_ratio, fill_length, fill_thickness)
 

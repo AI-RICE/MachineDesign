@@ -13,9 +13,24 @@ from motors.template_3f_36s import Computation, Geometry
 config = load_config()
 aedt_version = config["aedt_version"]
 num_cores = config["num_cores"]
-n_designs = 1
+n_designs = 10
 current_setpoint = (1.5, 1.5)
 plot_design = True
+
+rect_duct = True
+embrace = (0.5, 0.9)
+bridge = (0.5, 2.0)
+rib = (0.5, 2.0)
+thick_mag = (3.0, 6.0)
+width_mag_ratio = (0.6, 0.9)
+fill_length = (0.4, 0.7)
+fill_thickness = (1.0, 1.0)
+template_bounds = {
+    "Embrace": (embrace, ""),
+    "Bridge": (bridge, "mm"),
+    "Rib": ((0.0, 0.0) if rect_duct else rib, "mm"),
+    "ThickMag": (thick_mag, "mm"),
+}
 
 project_name = "SynRM_test"
 design_name = "Design01"
@@ -31,6 +46,10 @@ design = load_design(file_name_aedt, project_name, design_name, aedt_version, ge
 
 metadata = pd.DataFrame()
 for i in range(0, n_designs):
+
+    # Calculating the template parameters so the design is feasible and magnet is inside the barrier
+    template_params = geometry.rotor.sample_params(template_bounds, width_mag_ratio, fill_length, fill_thickness)
+
     # Generate the geometry
     design.add_rotor()
 
@@ -54,6 +73,10 @@ for i in range(0, n_designs):
     metadata_new = {
         "method": "PMCore",
         "design": i,
+        "rect_duct": rect_duct,
+        **template_params,
+        "fill_length": geometry.rotor.fill_length,
+        "fill_thickness": geometry.rotor.fill_thickness,
         "T": TorAvg,
         "ripple": TorRippleRms,
     }

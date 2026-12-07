@@ -34,7 +34,7 @@ fill_thickness = 1.0
 random_magnet = False
 fill_bounds = (0.5, 1.0)
 
-project_name = "RectMagnet_test"
+project_name = "SynRM_test"
 design_name = "Design01"
 path_data = os.path.join(os.getcwd(), "data")
 path_results = "results"

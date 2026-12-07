@@ -158,6 +158,6 @@ def objective_single_current(X: Tensor, design, generator, current_n, bounds, nu
     # Delete the rotor
     design.delete_rotor()
 
-    loss = joule_loss(current, design.geometry.n_phases, design.computation.Rstat)
+    loss = joule_loss(current, design.geometry.winding.n_phases, design.computation.Rstat)
     f1, f2, f3, f4 = objective_transform_current(loss, TorAvg, TorRippleRms, V_peak, **kwargs)
     return torch.tensor([f1, f2, f3, f4])

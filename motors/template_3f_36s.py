@@ -4,6 +4,7 @@ from ansys.aedt.core.modeler.modeler_2d import Modeler2D
 
 from machine_design.designs.reserved_variables import check_no_reserved_variable_names
 from machine_design.designs.rotor import Magnets
+from machine_design.designs.units import mm_to_float
 from machine_design.optimization.geometry import rotate
 from motors.synrm_3f_36s import Computation as Computation3f36s
 from motors.synrm_3f_36s import Geometry as Geometry3f36s
@@ -15,10 +16,36 @@ __all__ = ["Geometry", "Computation", "Rotor"]
 
 
 class Rotor(Rotor3f36s):
-    def __init__(self) -> None:
+    def __init__(self, template_params: dict[str, str] | None = None) -> None:
+        self.fill_length = 1.0
+        self.fill_thickness = 1.0
         super().__init__()
         self.set_template_params()
+        self.update_template_params(template_params or {})
         check_no_reserved_variable_names({f"Rotor{k}": v for k, v in self.template_params.items()})
+
+    def update_template_params(self, values: dict[str, str]) -> None:
+        unknown = set(values) - set(self.template_params)
+        if unknown:
+            raise KeyError(f"Unknown template parameters {sorted(unknown)}, allowed {list(self.template_params)}")
+        self.template_params.update(values)
+
+    def sample_params(
+        self,
+        template_bounds: dict[str, tuple[tuple[float, float], str]],
+        width_mag_ratio: tuple[float, float],
+        fill_length: tuple[float, float],
+        fill_thickness: tuple[float, float],
+    ) -> dict[str, str]:
+        values = {name: np.round(np.random.uniform(*bounds), 4) for name, (bounds, _) in template_bounds.items()}
+        chord = 2 * (self.r_max - values["Bridge"]) * np.sin(values["Embrace"] * np.pi / (2 * self.pole_pairs))
+        values["WidthMag"] = np.round(np.random.uniform(*width_mag_ratio) * chord, 4)
+        units = {name: unit for name, (_, unit) in template_bounds.items()} | {"WidthMag": "mm"}
+        template_params = {name: f"{value}{units[name]}" for name, value in values.items()}
+        self.update_template_params(template_params)
+        self.fill_length = np.round(np.random.uniform(*fill_length), 4)
+        self.fill_thickness = np.round(np.random.uniform(*fill_thickness), 4)
+        return template_params
 
     def create_magnets(self) -> None:
         self.magnets = Magnets(
@@ -103,6 +130,33 @@ class Rotor(Rotor3f36s):
 
         modeler.set_working_coordinate_system("Global")
 
+        if self.fill_length < 1.0 or self.fill_thickness < 1.0:
+            self.shrink_magnet(m2d)
+
+    def shrink_magnet(self, m2d: Maxwell2d) -> None:
+        magnets = self.magnets
+        assert magnets is not None
+
+        angle = 90 - 180 / (2 * self.pole_pairs)
+        thick_mag = mm_to_float(self.template_params["ThickMag"])
+        thickness = self.fill_thickness * thick_mag
+
+        rectangles = []
+        for mag in magnets.objects:
+            pts = np.array([v.position[:2] for v in mag.vertices], dtype=float)
+            x_local, y_local = rotate(pts[:, 0], pts[:, 1], angle)
+            width = self.fill_length * np.ptp(x_local)
+            x_c = (np.min(x_local) + np.max(x_local)) / 2
+            y_0 = np.min(y_local) + (thick_mag - thickness) / 2
+
+            x_rect = np.array([x_c - width / 2, x_c + width / 2, x_c + width / 2, x_c - width / 2])
+            y_rect = np.array([y_0, y_0, y_0 + thickness, y_0 + thickness])
+            rectangles.append(np.column_stack(rotate(x_rect, y_rect, -angle)))
+
+        magnets.delete(m2d)
+        for rectangle in rectangles:
+            magnets.add(m2d, rectangle)
+
     def read_magnet_points(self) -> np.ndarray:
         assert self.magnets is not None
         assert len(self.magnets.objects) == 1
@@ -118,8 +172,14 @@ class Rotor(Rotor3f36s):
 
 
 class Geometry(Geometry3f36s):
+    rotor: Rotor
+
+    def __init__(self, template_params: dict[str, str] | None = None) -> None:
+        self.template_params = template_params
+        super().__init__()
+
     def create_rotor(self) -> None:
-        self.rotor = Rotor()
+        self.rotor = Rotor(self.template_params)
 
     def build_rotor(self, m2d: Maxwell2d) -> None:
         super().build_rotor(m2d)

@@ -12,16 +12,15 @@ from botorch.models import SingleTaskGP
 from botorch.optim import optimize_acqf
 from botorch.utils.transforms import normalize, unnormalize
 from gpytorch.mlls import ExactMarginalLogLikelihood
+from optimization_nominal import current_inequality_constraints, objective_current
 
 from machine_design.config import load_config
 from machine_design.designs import load_design
 from machine_design.optimization import (
     HacklGenerator_SixLambdas,
-    current_inequality_constraints,
     current_peak,
 )
 from machine_design.optimization import init_points_current as init_points
-from machine_design.optimization import objective_current as objective
 from machine_design.optimization import objective_transform_current as objective_transform
 
 torch.set_default_dtype(torch.float64)
@@ -90,7 +89,7 @@ for case, module_name, n_phases, current_bounds, i_max, v_max in [  # i_max and 
     train_X = normalize(train_X, bounds)
 
     def objective_lambda(Xs):
-        return objective(Xs, design, generator, current_n, bounds, num_cores, harmonics, objective_fallback=objective_fallback_tuple)
+        return objective_current(Xs, design, generator, current_n, bounds, num_cores, harmonics, objective_fallback=objective_fallback_tuple)
 
     def penalty_objective(n_penalty):
         obj = objective_transform(None, None, None, None, objective_fallback=objective_fallback_tuple)

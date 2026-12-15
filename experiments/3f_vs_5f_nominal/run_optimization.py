@@ -13,15 +13,13 @@ from botorch.models import SingleTaskGP
 from botorch.optim import optimize_acqf
 from botorch.utils.transforms import normalize, unnormalize
 from gpytorch.mlls import ExactMarginalLogLikelihood
-from optimization_nominal import current_inequality_constraints, objective_current
+from optimization_nominal import current_inequality_constraints, current_peak, objective_current
+from optimization_nominal import init_points_current as init_points
+from optimization_nominal import objective_transform_current as objective_transform
 
 from machine_design.config import load_config
 from machine_design.designs import load_design
 from machine_design.optimization import HacklGenerator_SixLambdas
-
-from optimization_nominal import current_peak
-from optimization_nominal import init_points_current as init_points
-from optimization_nominal import objective_transform_current as objective_transform
 
 torch.set_default_dtype(torch.float64)
 

@@ -52,7 +52,7 @@ def objective_single(X: Tensor, design, generator, bounds, num_cores, current_se
     return torch.tensor([f1, f2])
 
 
-def _init_points(root, method, y_fn):
+def init_points(root, method):
     results = pd.read_csv(f"{root}/metadata.csv")
     results = results[~results["T"].isnull()]
     results = results[results["method"] == method]
@@ -70,40 +70,9 @@ def _init_points(root, method, y_fn):
                     X.append(y)
             else:
                 X.append(x)
-        Y = y_fn(r)
+        Y = objective_transform(r["T"], r["ripple"])
 
         Xs.append(torch.Tensor(X))
         Ys.append(torch.Tensor(Y))
 
     return torch.stack(Xs), torch.stack(Ys)
-
-
-def init_points(root, method):
-    return _init_points(root, method, lambda r: objective_transform(r["T"], r["ripple"]))
-
-
-def init_points_current(root, method):  # with _current means for geometry+currents optimization
-    return _init_points(root, method, lambda r: objective_transform_current(r["loss"], r["T"], r["ripple"], r["voltage"]))
-
-
-def current_peak(current, harmonics, n_points=720):  # h(theta)*i_s
-    theta = np.linspace(0, 2 * np.pi, n_points, endpoint=False)
-    waveform = np.zeros_like(theta)
-    for k, h in enumerate(harmonics):
-        d, q = current[2 * k], current[2 * k + 1]
-        waveform += d * np.cos(h * theta) - q * np.sin(h * theta)
-    return np.max(np.abs(waveform))
-
-
-def joule_loss(current, n_phases, Rstat):
-    return (n_phases / 2) * Rstat * float(np.sum(np.asarray(current) ** 2))
-
-
-def objective_transform_current(loss, TorAvg, TorRippleRms, V_peak=np.nan, objective_fallback=None):
-    if pd.isnull(TorAvg):
-        if objective_fallback is None:
-            raise ValueError("At least one of TorAvg and objective_fallback must be non-null.")
-        loss_fallback, torque_fallback, ripple_fallback, voltage_fallback = objective_fallback
-        return objective_transform_current(loss_fallback, torque_fallback, ripple_fallback, voltage_fallback)
-    else:
-        return -loss, TorAvg, -TorRippleRms / 100, V_peak

@@ -17,17 +17,16 @@ from optimization_nominal import current_inequality_constraints, objective_curre
 
 from machine_design.config import load_config
 from machine_design.designs import load_design
-from machine_design.optimization import (
-    HacklGenerator_SixLambdas,
-    current_peak,
-)
-from machine_design.optimization import init_points_current as init_points
-from machine_design.optimization import objective_transform_current as objective_transform
+from machine_design.optimization import HacklGenerator_SixLambdas
+
+from optimization_nominal import current_peak
+from optimization_nominal import init_points_current as init_points
+from optimization_nominal import objective_transform_current as objective_transform
 
 torch.set_default_dtype(torch.float64)
 
 parser = argparse.ArgumentParser()
-parser.add_argument("case", type=int, required=True, choices=[1, 2, 3])
+parser.add_argument("case", type=int, choices=[1, 2, 3])
 args = parser.parse_args()
 
 config = load_config()
@@ -68,7 +67,7 @@ objective_fallback = {"loss": 40, "torque": 1.0, "ripple": 40.0, "voltage": 1000
 ref_cons = {"ripple": 10.0}
 _, _, ref_cons_ripple, _ = objective_transform(0, 0, ref_cons["ripple"])
 
-project_name = f"SynRM_{n_phases}f_nominal_{f_oper:g}Hz"
+project_name = f"SynRM_{n_phases}f_nominal_{f_oper:g}Hz_case{case}"
 design_name = "Design01"
 path_data = os.path.join(os.getcwd(), "data")
 root_init = f"results/results_{case_name}_{f_oper:g}Hz"

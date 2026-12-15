@@ -1,9 +1,62 @@
+import pickle
+from collections.abc import Iterable
+
 import numpy as np
+import pandas as pd
 import torch
 from botorch.utils.transforms import unnormalize
 from torch import Tensor
 
-from machine_design.optimization import analyze_results, current_peak, joule_loss, objective_transform_current
+from machine_design.optimization import analyze_results
+
+
+def current_peak(current, harmonics, n_points=720):  # h(theta)*i_s
+    theta = np.linspace(0, 2 * np.pi, n_points, endpoint=False)
+    waveform = np.zeros_like(theta)
+    for k, h in enumerate(harmonics):
+        d, q = current[2 * k], current[2 * k + 1]
+        waveform += d * np.cos(h * theta) - q * np.sin(h * theta)
+    return np.max(np.abs(waveform))
+
+
+def joule_loss(current, n_phases, Rstat):
+    return (n_phases / 2) * Rstat * float(np.sum(np.asarray(current) ** 2))
+
+
+def objective_transform_current(loss, TorAvg, TorRippleRms, V_peak=np.nan, objective_fallback=None):
+    if pd.isnull(TorAvg):
+        if objective_fallback is None:
+            raise ValueError("At least one of TorAvg and objective_fallback must be non-null.")
+        loss_fallback, torque_fallback, ripple_fallback, voltage_fallback = objective_fallback
+        return objective_transform_current(loss_fallback, torque_fallback, ripple_fallback, voltage_fallback)
+    else:
+        return -loss, TorAvg, -TorRippleRms / 100, V_peak
+
+
+def init_points_current(root, method):
+    results = pd.read_csv(f"{root}/metadata.csv")
+    results = results[~results["T"].isnull()]
+    results = results[results["method"] == method]
+    results["path"] = [f"{root}/design_{row['method']}_{row['design']}.pkl" for _, row in results.iterrows()]
+
+    Xs, Ys = [], []
+    for _, r in results.iterrows():
+        with open(r["path"], "rb") as f:
+            params = pickle.load(f)
+
+        X = []
+        for x in params:
+            if isinstance(x, Iterable):
+                for y in x:
+                    X.append(y)
+            else:
+                X.append(x)
+        Y = objective_transform_current(r["loss"], r["T"], r["ripple"], r["voltage"])
+
+        Xs.append(torch.Tensor(X))
+        Ys.append(torch.Tensor(Y))
+
+    return torch.stack(Xs), torch.stack(Ys)
 
 
 def current_inequality_constraints(harmonics, i_max, bounds, current_n, n_points=720):

@@ -11,11 +11,10 @@ from machine_design.designs import load_design
 from machine_design.optimization import (
     HacklGenerator_SixLambdas,
     analyze_results,
-    current_peak,
-    joule_loss,
     plot_barriers,
     save_params,
 )
+from optimization_nominal import current_peak, joule_loss
 
 config = load_config()
 aedt_version = config["aedt_version"]

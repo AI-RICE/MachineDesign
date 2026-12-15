@@ -5,6 +5,7 @@ import os
 
 import numpy as np
 import pandas as pd
+from optimization_nominal import current_peak, joule_loss
 
 from machine_design.config import load_config
 from machine_design.designs import load_design
@@ -14,7 +15,6 @@ from machine_design.optimization import (
     plot_barriers,
     save_params,
 )
-from optimization_nominal import current_peak, joule_loss
 
 config = load_config()
 aedt_version = config["aedt_version"]

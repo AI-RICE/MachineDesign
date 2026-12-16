@@ -30,7 +30,7 @@ def objective_transform_current(loss, TorAvg, TorRippleRms, V_peak=np.nan, objec
         loss_fallback, torque_fallback, ripple_fallback, voltage_fallback = objective_fallback
         return objective_transform_current(loss_fallback, torque_fallback, ripple_fallback, voltage_fallback)
     else:
-        return -loss, TorAvg, -TorRippleRms / 100, V_peak
+        return -loss, TorAvg, -abs(TorRippleRms) / 100, V_peak
 
 
 def init_points_current(root, method):

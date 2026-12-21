@@ -30,21 +30,27 @@ class Rotor(Rotor3f36s):
             raise KeyError(f"Unknown template parameters {sorted(unknown)}, allowed {list(self.template_params)}")
         self.template_params.update(values)
 
-    def sample_params(
+    def set_rotor_params(
         self,
-        template_bounds: dict[str, tuple[tuple[float, float], str]],
-        width_mag_ratio: tuple[float, float],
-        fill_length: tuple[float, float],
-        fill_thickness: tuple[float, float],
+        embrace: float,
+        bridge: float,
+        rib: float,
+        thick_mag: float,
+        width_mag_ratio: float,
+        fill_length: float = 1.0,
+        fill_thickness: float = 1.0,
     ) -> dict[str, str]:
-        values = {name: np.round(np.random.uniform(*bounds), 4) for name, (bounds, _) in template_bounds.items()}
-        chord = 2 * (self.r_max - values["Bridge"]) * np.sin(values["Embrace"] * np.pi / (2 * self.pole_pairs))
-        values["WidthMag"] = np.round(np.random.uniform(*width_mag_ratio) * chord, 4)
-        units = {name: unit for name, (_, unit) in template_bounds.items()} | {"WidthMag": "mm"}
-        template_params = {name: f"{value}{units[name]}" for name, value in values.items()}
+        chord = 2 * (self.r_max - bridge) * np.sin(embrace * np.pi / (2 * self.pole_pairs))
+        template_params = {
+            "Embrace": f"{embrace}",
+            "Bridge": f"{bridge}mm",
+            "Rib": f"{rib}mm",
+            "ThickMag": f"{thick_mag}mm",
+            "WidthMag": f"{np.round(width_mag_ratio * chord, 4)}mm",
+        }
         self.update_template_params(template_params)
-        self.fill_length = np.round(np.random.uniform(*fill_length), 4)
-        self.fill_thickness = np.round(np.random.uniform(*fill_thickness), 4)
+        self.fill_length = fill_length
+        self.fill_thickness = fill_thickness
         return template_params
 
     def create_magnets(self) -> None:
